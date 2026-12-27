@@ -147,3 +147,7 @@ the code), and questions that can be edited without programming.
 - Gardner et al. (2012), [Quantitative Measurements of Autobiographical Memory Content](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0044809). Practice examples adapted from Supporting Information S1, CC BY.
 - Beaty, Seli and Schacter (2018), [Thinking about the past and future in daily life](https://link.springer.com/10.1007/s00426-018-1075-7).
 - Baumeister et al. (2020), [Everyday Thoughts in Time](https://carlsonschool.umn.edu/sites/carlsonschool.umn.edu/files/2026-01/vohs-et-al-2020-pspb-mental-time-travel.pdf).
+
+## License
+
+[MIT](LICENSE). The practice examples adapted from Gardner et al. are CC BY and need their attribution kept.
