@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -18,6 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.thoughtsampler.core.Answer
@@ -67,10 +71,10 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
         Section("2. What time periods did your thought concern?") {
             Note("Select all that apply.")
             Choices {
-                Choice("Past: more than 5 min ago", past) { past = !past; none = false }
-                Choice("Present: within 5 min of now", present) { present = !present; none = false }
-                Choice("Future: more than 5 min ahead", future) { future = !future; none = false }
-                Choice("No temporal aspect", none) { none = !none; past = false; present = false; future = false }
+                Choice("Past: more than 5 min ago", past, many = true) { past = !past; none = false }
+                Choice("Present: within 5 min of now", present, many = true) { present = !present; none = false }
+                Choice("Future: more than 5 min ahead", future, many = true) { future = !future; none = false }
+                Choice("No temporal aspect", none, many = true) { none = !none; past = false; present = false; future = false }
             }
         }
         Section("3. Which one was dominant?") {
@@ -102,6 +106,12 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
 private fun Choices(content: @Composable () -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
+/** [many] tells screen readers whether several can be picked. The strong fill keeps it from relying on hue. */
 @Composable
-private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) =
-    FilterChip(selected, onClick, { Text(label, style = MaterialTheme.typography.bodyLarge) }, Modifier.heightIn(min = 48.dp))
+private fun Choice(label: String, selected: Boolean, many: Boolean = false, onClick: () -> Unit) = FilterChip(
+    selected, onClick, { Text(label, style = MaterialTheme.typography.bodyLarge) },
+    Modifier.heightIn(min = 48.dp).semantics { role = if (many) Role.Checkbox else Role.RadioButton },
+    colors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    ),
+)

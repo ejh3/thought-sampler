@@ -35,6 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.thoughtsampler.core.Csv
 import dev.thoughtsampler.core.Results
@@ -225,7 +227,10 @@ class MainActivity : ComponentActivity() {
             Text("Sound if I don't react")
             Note("After 30 seconds of buzzing, plays your alarm sound for up to 30 more. It uses alarm volume, even in vibrate mode. Turn it off before meetings.")
         }
-        Switch(sampler.store.sound, { sampler.store.sound = it; version++ })
+        Switch(
+            sampler.store.sound, { sampler.store.sound = it; version++ },
+            Modifier.semantics { contentDescription = "Sound if I don't react" },
+        )
     }
 
     @Composable
@@ -246,8 +251,8 @@ class MainActivity : ComponentActivity() {
 private fun Stepper(label: String, value: String, down: (() -> Unit)?, up: (() -> Unit)?) =
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Note(label); Text(value) }
-        OutlinedButton(enabled = down != null, onClick = { down?.invoke() }) { Text("Earlier") }
-        OutlinedButton(enabled = up != null, onClick = { up?.invoke() }) { Text("Later") }
+        OutlinedButton({ down?.invoke() }, Modifier.semantics { contentDescription = "$label earlier" }, enabled = down != null) { Text("Earlier") }
+        OutlinedButton({ up?.invoke() }, Modifier.semantics { contentDescription = "$label later" }, enabled = up != null) { Text("Later") }
     }
 
 @Composable

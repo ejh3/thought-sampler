@@ -1,7 +1,37 @@
 # Thought Sampler
 
-A small Android app for randomized experience sampling (ESM). It buzzes at random moments, asks what you were
-thinking just before, and compares three weeks of answers with published studies.
+How often do you actually think about the past, the future, or nothing in time at all? This Android app finds out by
+**experience sampling (ESM)**: it buzzes at random moments, asks what you were thinking just before, and after three
+weeks compares your answers with published studies.
+
+| A prompt | The survey | The results |
+| --- | --- | --- |
+| <img src="docs/screens/cover.png" width="240" alt="Dark screen asking: What were you just thinking? with Answer and Silence buttons"> | <img src="docs/screens/survey.png" width="240" alt="Four short questions answered by tapping"> | <img src="docs/screens/results.png" width="240" alt="Your rates as bars with study averages marked"> |
+
+*Screens show made-up data.*
+
+- **Private.** The app has no internet permission. Data stays on your phone until you export it.
+- **Hard to miss.** Prompts act like alarms, and get through vibrate mode and most Do Not Disturb modes.
+- **Unbiased.** Prompt times and results stay hidden until the study ends.
+- **Yours to analyze.** Everything exports as one CSV file.
+
+## Use it
+
+You need Android 10 or later. For now, [build the app](#build) and install the APK. Then, in the app:
+
+1. Allow everything in step 1, so prompts can reach you. On Samsung phones, also add the app to **Settings > Battery >
+   Background usage limits > Never auto sleeping apps**.
+2. Read "How to answer". It takes about two minutes and has five practice examples.
+3. Send yourself a practice prompt with the phone locked. Practice is never counted.
+4. Pick a first day in your normal routine and start.
+
+When a prompt arrives, answer about the moment before the first buzz. If you're busy, tap Silence and answer within 10
+minutes, or let it count as missed. Never answer while driving.
+
+**Back up now and then.** Uninstalling the app or losing the phone loses the data. Use Tools > "Back up raw data", and
+avoid opening the file before the study ends.
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -16,8 +46,6 @@ flowchart LR
     G -->|any time| H[CSV]
     G -->|after day 21| I[Results against the studies]
 ```
-
-The app has no internet permission, so data leaves the phone only when you export it.
 
 ## Design
 
@@ -76,11 +104,43 @@ was in any Do Not Disturb mode when the prompt arrived. Practice prompts are nev
 Needs JDK 21 and Android SDK 36.
 
 ```
-./gradlew testDebugUnitTest assembleRelease
+./gradlew testDebugUnitTest   # tests, including a simulated 21-day study
+./gradlew installDebug        # install on a connected phone
 ```
 
-Release signing reads `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is not in
+The debug build is all you need for your own use. Keep using the same computer to update it, because each computer
+signs debug builds with its own key.
+
+For a release build, `./gradlew assembleRelease` reads `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is not in
 version control. Updates must use the same key, or Android will make you uninstall and lose your data.
+
+## Change it
+
+The code is small and has no dependencies beyond Jetpack Compose. All files are under `app/src/main/java/dev/thoughtsampler`.
+
+| To change | Look in |
+| --- | --- |
+| Study length, prompts per day | `Study` in `core/Model.kt`, and the text in `MainActivity.kt` |
+| Response limits, minimum gap, how times are drawn | `core/Rules.kt` |
+| Questions | `ui/Survey.kt`, `Answer` in `core/Model.kt`, `Store.kt`, `core/Csv.kt` |
+| Benchmarks and results | `core/Stats.kt`, `ui/ResultsView.kt` |
+| Instructions and practice examples | `ui/Guide.kt` |
+| Buzz, sound and Do Not Disturb | `Sampler.kt` |
+
+`core/` has no Android code, so it is easy to test. Changing the schedule or questions makes the built-in comparisons less
+direct, so update the benchmarks too. If you change what is stored, raise the database version in `Store.kt` and add the
+new columns in `onUpgrade`, or people updating mid-study will lose data. If you publish your own version, change
+`applicationId` in `app/build.gradle.kts`.
+
+Issues and pull requests are welcome. Good places to start: a choice of study length, translations (the text is still in
+the code), and questions that can be edited without programming.
+
+## Limits
+
+- Tested on an emulated Android 14 phone and one Samsung phone with Android 16. Other makers may delay prompts in their own ways.
+- Times are stratified, one per clock hour of your window, so prompts are not fully unpredictable.
+- One person's data can show a clear difference from a study average, not a population percentile.
+- This is a personal research tool, not a medical one.
 
 ## Sources
 
