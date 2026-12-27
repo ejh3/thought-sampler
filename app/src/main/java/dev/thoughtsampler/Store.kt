@@ -46,10 +46,10 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
         get() = prefs.getBoolean("ended", false)
         set(v) = check(prefs.edit().putBoolean("ended", v).commit())
 
-    /** Whether prompts also play the alarm sound. */
+    /** Whether a prompt nobody has reacted to starts to sound after the buzz. */
     var sound: Boolean
-        get() = prefs.getBoolean("sound", false)
-        set(v) = check(prefs.edit().putBoolean("sound", v).commit())
+        get() = prefs.getBoolean("late_sound", true)
+        set(v) = check(prefs.edit().putBoolean("late_sound", v).commit())
 
     /** The zone the pending schedule was drawn in. */
     var zone: String?

@@ -12,12 +12,21 @@ class App : Application() {
 val Context.sampler get() = (applicationContext as App).sampler
 
 class AlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) =
-        if (intent.action == HUSH) context.sampler.hush() else context.sampler.tick()
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.data?.schemeSpecificPart?.toLongOrNull() ?: -1
+        when (intent.action) {
+            HUSH -> context.sampler.hush(id)
+            SILENCE -> context.sampler.silence(id)
+            ESCALATE -> context.sampler.escalate(id)
+            else -> context.sampler.tick()
+        }
+    }
 
     companion object {
-        /** Sent when a prompt is swiped away. */
+        /** The notification was swiped away. */
         const val HUSH = "hush"
+        const val SILENCE = "silence"
+        const val ESCALATE = "escalate"
     }
 }
 

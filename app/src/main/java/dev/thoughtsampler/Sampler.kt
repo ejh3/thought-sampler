@@ -40,30 +40,31 @@ class Sampler(
     private val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
-    /** 25 seconds. Android repeats nothing by itself, so it is spelled out. */
-    private val buzz = longArrayOf(0) + List(25) { listOf(600L, 400L) }.flatten()
-
-    val channel get() = if (store.sound) SOUND else BUZZ
+    /** Lasts [BUZZ_TIME]. Android repeats nothing by itself, so it is spelled out. */
+    private val buzz = longArrayOf(0) + List((BUZZ_TIME / 1000).toInt()) { listOf(600L, 400L) }.flatten()
 
     init { createChannels() }
 
     /**
      * Prompts use the alarm stream, so vibrate mode does not weaken them and Do Not Disturb lets them
-     * through wherever alarms are allowed. A channel's sound is fixed once created, hence one of each.
+     * through wherever alarms are allowed. A channel's sound is fixed once created, so each stage of a
+     * prompt has its own: buzz, then sound, then a silent reminder until the prompt expires.
      */
     private fun createChannels() {
-        fun channel(id: String, name: String, sound: Uri?) =
-            NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
-                enableVibration(true)
-                vibrationPattern = buzz
+        fun channel(id: String, name: String, importance: Int, sound: Uri?, vibrate: Boolean) =
+            NotificationChannel(id, name, importance).apply {
+                enableVibration(vibrate)
+                if (vibrate) vibrationPattern = buzz
                 setSound(sound, alarm)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 // Ignored by Android unless Do Not Disturb access was granted.
                 setBypassDnd(true)
             }
+        val high = NotificationManager.IMPORTANCE_HIGH
         notifications.createNotificationChannels(listOf(
-            channel(BUZZ, "Prompts (buzz)", null),
-            channel(SOUND, "Prompts (buzz and sound)", RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)),
+            channel(BUZZ, "1. Buzz", high, null, true),
+            channel(SOUND, "2. Sound, if you don't react", high, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), true),
+            channel(QUIET, "3. Silent reminder", NotificationManager.IMPORTANCE_LOW, null, false),
         ))
     }
 
@@ -114,6 +115,7 @@ class Sampler(
                 status != p.status -> {
                     store.status(p.id, status)
                     notifications.cancel(p.id.toInt())
+                    alarms.cancel(escalation(p.id))
                 }
                 p.status == Status.SCHEDULED && p.scheduledAt <= now -> deliver(p, now)
             }
@@ -132,13 +134,36 @@ class Sampler(
         tick()
         val p = store.prompt(id)?.takeIf { it.status == Status.PROMPTED } ?: return null
         if (p.openedAt == null) store.opened(id, clock())
-        hush()
+        hush(id)
         notifications.cancel(id.toInt())
         return p
     }
 
-    /** Stops the buzz without touching the prompt. */
-    fun hush() = vibrator.cancel()
+    /** Stops the buzz and any sound to come. The prompt can still be answered until it expires. */
+    fun silence(id: Long) {
+        hush(id)
+        unseen(id)?.let { notify(it, QUIET) }
+    }
+
+    /** Moves an ignored prompt on: buzz to sound, then sound to silence. */
+    fun escalate(id: Long) {
+        val p = unseen(id) ?: return
+        if (clock() - p.deliveredAt!! < BUZZ_TIME + SOUND_TIME) {
+            buzz()
+            notify(p, SOUND)
+            setAlarm(p.deliveredAt + BUZZ_TIME + SOUND_TIME, escalation(id))
+        } else silence(id) // An alarm sound can loop forever, so it has to be stopped.
+    }
+
+    fun hush(id: Long) {
+        vibrator.cancel()
+        alarms.cancel(escalation(id))
+    }
+
+    private fun unseen(id: Long): Prompt? {
+        tick()
+        return store.prompt(id)?.takeIf { it.status == Status.PROMPTED && it.openedAt == null }
+    }
 
     fun openPrompt(): Prompt? = store.prompts().lastOrNull { it.status == Status.PROMPTED }
 
@@ -151,7 +176,7 @@ class Sampler(
     }
 
     fun canNotify(): Boolean = notifications.areNotificationsEnabled() &&
-        notifications.getNotificationChannel(channel)?.importance != NotificationManager.IMPORTANCE_NONE
+        notifications.getNotificationChannel(BUZZ)?.importance != NotificationManager.IMPORTANCE_NONE
 
     /** Without this, a locked phone shows an ordinary notification instead of waking to the prompt. */
     fun canWakeScreen(): Boolean = Build.VERSION.SDK_INT < 34 || notifications.canUseFullScreenIntent()
@@ -184,56 +209,68 @@ class Sampler(
         }
         val dnd = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
         store.delivered(p.id, now, dnd)
-        // Android drops a notification's own vibration in silent mode and "alarms only" Do Not Disturb,
-        // but lets an app buzz as an alarm. In a mode that blocks alarms it is the other way round.
-        // Doing both covers every case, and when both work one simply replaces the other.
-        vibrator.vibrate(VibrationEffect.createWaveform(buzz, -1), alarm)
+        buzz()
+        notify(p.copy(deliveredAt = now), BUZZ)
+        if (store.sound) setAlarm(now + BUZZ_TIME, escalation(p.id))
+    }
+
+    /**
+     * Android drops a notification's own vibration in silent mode and "alarms only" Do Not Disturb,
+     * but lets an app buzz as an alarm. In a mode that blocks alarms it is the other way round.
+     * Doing both covers every case, and when both work one simply replaces the other.
+     */
+    private fun buzz() = vibrator.vibrate(VibrationEffect.createWaveform(buzz, -1), alarm)
+
+    private fun notify(p: Prompt, channel: String) {
         fun open(alarm: Boolean) = PendingIntent.getActivity(
             context, 0, surveyIntent(context, p.id, alarm),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        notifications.notify(
-            p.id.toInt(),
-            Notification.Builder(context, channel)
-                .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle(if (p.practice) "Practice: what were you just thinking?" else "What were you just thinking?")
-                .setContentText("Tap to answer about the moment before the buzz.")
-                .setCategory(Notification.CATEGORY_ALARM)
-                .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setContentIntent(open(alarm = false))
-                .setFullScreenIntent(open(alarm = true), true)
-                .setDeleteIntent(
-                    PendingIntent.getBroadcast(
-                        context, 0, Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.HUSH),
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                    )
-                )
-                .setAutoCancel(true)
-                .setTimeoutAfter(Rules.OPEN_WINDOW)
-                .build(),
-        )
+        val note = Notification.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setContentTitle(if (p.practice) "Practice: what were you just thinking?" else "What were you just thinking?")
+            .setContentText("Tap to answer about the moment before the first buzz.")
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(open(alarm = false))
+            .setDeleteIntent(broadcast(AlarmReceiver.HUSH, p.id))
+            .setAutoCancel(true)
+            .setTimeoutAfter(p.deliveredAt!! + Rules.OPEN_WINDOW - clock())
+        if (channel != QUIET) note.setFullScreenIntent(open(alarm = true), true)
+            .addAction(Notification.Action.Builder(null, "Silence", broadcast(AlarmReceiver.SILENCE, p.id)).build())
+        notifications.notify(p.id.toInt(), note.build())
     }
 
     private fun setAlarms(now: Long) {
         store.prompts().filter { it.status == Status.SCHEDULED && it.scheduledAt > now }.take(ALARMS_AHEAD).forEach {
-            // Not setAlarmClock: that shows the next alarm time in the status bar and would reveal the schedule.
-            if (canSetExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.scheduledAt, alarm(it.id))
-            else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.scheduledAt, alarm(it.id))
+            setAlarm(it.scheduledAt, alarm(it.id))
         }
+    }
+
+    private fun setAlarm(at: Long, action: PendingIntent) {
+        // Not setAlarmClock: that shows the next alarm time in the status bar and would reveal the schedule.
+        if (canSetExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, action)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, action)
     }
 
     private fun cancelAlarms() =
         store.prompts().filter { it.status == Status.SCHEDULED }.forEach { alarms.cancel(alarm(it.id)) }
 
-    private fun alarm(id: Long) = PendingIntent.getBroadcast(
+    private fun alarm(id: Long) = broadcast(null, id)
+    private fun escalation(id: Long) = broadcast(AlarmReceiver.ESCALATE, id)
+
+    private fun broadcast(action: String?, id: Long) = PendingIntent.getBroadcast(
         context, 0,
-        Intent(context, AlarmReceiver::class.java).setData(Uri.parse("prompt:$id")),
+        Intent(context, AlarmReceiver::class.java).setAction(action).setData(Uri.parse("prompt:$id")),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
     companion object {
         const val BUZZ = "alarm_buzz"
         const val SOUND = "alarm_sound"
+        const val QUIET = "alarm_quiet"
+        const val BUZZ_TIME = 30_000L
+        const val SOUND_TIME = 30_000L
         private const val ALARMS_AHEAD = 40
 
         /** With [alarm], the phone woke itself and a cover screen comes first, so nobody has looked at it yet. */

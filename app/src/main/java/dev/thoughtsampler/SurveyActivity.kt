@@ -3,6 +3,7 @@ package dev.thoughtsampler
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,11 +39,25 @@ class SurveyActivity : ComponentActivity() {
 
     private var covering = false
 
+    /** Volume keys silence a prompt, as they do for an alarm or a call. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (!covering || keyCode != KeyEvent.KEYCODE_VOLUME_DOWN && keyCode != KeyEvent.KEYCODE_VOLUME_UP) {
+            return super.onKeyDown(keyCode, event)
+        }
+        sampler.silence(intent.getLongExtra("id", -1))
+        return true
+    }
+
     private fun show() {
         val id = intent.getLongExtra("id", -1)
         val unseen = sampler.isOpen(id) && sampler.store.prompt(id)?.openedAt == null
         covering = unseen && intent.getBooleanExtra("alarm", false)
-        if (covering) setContent { Cover(onAnswer = { intent.removeExtra("alarm"); show() }) } else showSurvey(id)
+        if (covering) setContent {
+            Cover(
+                onAnswer = { intent.removeExtra("alarm"); show() },
+                onSilence = { sampler.silence(id); finishAndRemoveTask() },
+            )
+        } else showSurvey(id)
     }
 
     private fun showSurvey(id: Long) {

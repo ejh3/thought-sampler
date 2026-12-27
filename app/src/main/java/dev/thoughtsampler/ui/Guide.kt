@@ -44,6 +44,12 @@ fun Guide(onBack: () -> Unit) {
             Text("Don't try to reminisce more or less than usual.")
             Note("You have 10 minutes to open a prompt. After that it is logged as missed.")
         }
+        Section("When you can't answer") {
+            Text("Never answer while driving or when it isn't safe.")
+            Text("In a meeting or conversation, tap Silence and notice what you were thinking. If you're free within 10 minutes and still remember it, answer then.")
+            Text("Otherwise let it go. A missed prompt is better than a guess, and you never need to make one up.")
+            Note("The studies missed plenty too: people answered about 57% of prompts in Beaty and 75% in Baumeister. Don't skip prompts because of what you were thinking about, as that would skew your results.")
+        }
         Section("What counts as recalling an experience") {
             Text("Yes: an episode you personally lived through, specific to a time and place. It can be from childhood or seconds ago, and recalled on purpose or not. It does not need to be vivid or nostalgic.")
             Text("No: facts about yourself, repeated or routine events in general, long stretches such as a whole trip, other people's stories, history, ideas you learned, and plans.")

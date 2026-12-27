@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -61,7 +62,7 @@ fun Screen(content: @Composable ColumnScope.() -> Unit) {
 
 /** What a locked phone wakes to. The extra tap keeps a pocket from opening or answering a prompt. */
 @Composable
-fun Cover(onAnswer: () -> Unit) {
+fun Cover(onAnswer: () -> Unit, onSilence: () -> Unit) {
     MaterialTheme(colorScheme = Dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
@@ -74,6 +75,12 @@ fun Cover(onAnswer: () -> Unit) {
                 Button(onAnswer, Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
                     Text("Answer", style = MaterialTheme.typography.titleLarge)
                 }
+                OutlinedButton(onSilence, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Silence") }
+                Text(
+                    "Busy? Silence it and note the thought. You have 10 minutes from the first buzz to answer.",
+                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -222,8 +222,8 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun SoundSwitch() = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Alarm sound")
-            Note("Adds your alarm sound to the 25-second buzz. It plays at alarm volume, even in vibrate mode.")
+            Text("Sound if I don't react")
+            Note("After 30 seconds of buzzing, plays your alarm sound for up to 30 more. It uses alarm volume, even in vibrate mode. Turn it off before meetings.")
         }
         Switch(sampler.store.sound, { sampler.store.sound = it; version++ })
     }

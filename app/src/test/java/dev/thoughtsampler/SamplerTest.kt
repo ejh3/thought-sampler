@@ -37,7 +37,7 @@ class SamplerTest {
         shadowOf(notes).setNotificationsEnabled(true)
         org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
         now = study.windowStart(0, ZoneId.systemDefault()).toInstant().toEpochMilli() - 86_400_000
-        store = Store(context)
+        store = Store(context).apply { sound = false } // Tests that need the later sound turn it on.
         sampler = Sampler(context, store) { now }
     }
 
@@ -129,22 +129,52 @@ class SamplerTest {
         assertTrue(armed().all { t -> real().any { it.scheduledAt == t && it.status == Status.SCHEDULED } })
     }
 
-    @Test fun `prompts behave like alarms`() {
-        for (sound in listOf(false, true)) {
-            store.sound = sound
-            sampler.practice(delayMs = 0)
-            val n = notes.activeNotifications.last { it.notification.channelId == sampler.channel }.notification
-            val c = notes.getNotificationChannel(n.channelId)
-            assertEquals(android.media.AudioAttributes.USAGE_ALARM, c.audioAttributes.usage)
-            assertEquals(sound, c.sound != null)
-            assertEquals(25_000L, c.vibrationPattern.sum())
-            assertEquals(android.app.Notification.CATEGORY_ALARM, n.category)
-            assertNotNull(n.fullScreenIntent)
-            val vibrator = shadowOf(context.getSystemService(android.os.Vibrator::class.java))
-            assertTrue(vibrator.isVibrating)
-            sampler.open(sampler.openPrompt()!!.id)
-            assertTrue(vibrator.isCancelled)
+    private fun note() = notes.activeNotifications.single().notification
+    private fun vibrator() = shadowOf(context.getSystemService(android.os.Vibrator::class.java))
+
+    @Test fun `an ignored prompt buzzes, then sounds, then goes quiet`() {
+        store.sound = true
+        sampler.practice(delayMs = 0)
+        val id = sampler.openPrompt()!!.id
+        assertTrue(vibrator().isVibrating)
+        assertEquals(Sampler.BUZZ, note().channelId)
+        assertNotNull(note().fullScreenIntent)
+        val sent = now
+        now = armed().single(); sampler.escalate(id)
+        assertEquals(30_000L, now - sent)
+        assertEquals(Sampler.SOUND, note().channelId)
+        now = armed().single(); sampler.escalate(id)
+        assertEquals(60_000L, now - sent)
+        assertEquals(Sampler.QUIET, note().channelId)
+        assertNull(note().fullScreenIntent)
+        assertTrue(armed().isEmpty())
+        assertNotNull(sampler.open(id)) // Still answerable.
+        for (c in listOf(Sampler.BUZZ, Sampler.SOUND)) notes.getNotificationChannel(c).let {
+            assertEquals(android.media.AudioAttributes.USAGE_ALARM, it.audioAttributes.usage)
+            assertEquals(c == Sampler.SOUND, it.sound != null)
+            assertEquals(30_000L, it.vibrationPattern.sum())
         }
+    }
+
+    @Test fun `silencing or opening stops the sound from coming`() {
+        store.sound = true
+        for (react in listOf<(Long) -> Unit>({ sampler.silence(it) }, { sampler.open(it) }, { sampler.hush(it) })) {
+            sampler.practice(delayMs = 0)
+            val id = sampler.openPrompt()!!.id
+            assertEquals(1, armed().size)
+            react(id)
+            assertTrue(vibrator().isCancelled)
+            assertEquals(0, alarms.scheduledAlarms.size)
+            assertEquals(Status.PROMPTED, store.prompt(id)!!.status)
+            sampler.open(id); assertTrue(sampler.submit(id, answer))
+            now += 1_000
+        }
+    }
+
+    @Test fun `with the sound off a prompt only buzzes`() {
+        store.sound = false
+        sampler.practice(delayMs = 0)
+        assertTrue(armed().isEmpty())
     }
 
     @Test fun `turned-off notifications are logged as not delivered`() {

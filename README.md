@@ -25,10 +25,11 @@ The app has no internet permission, so data leaves the phone only when you expor
 | --- | --- | --- |
 | Schedule | One uniformly random time in each of 14 one-hour blocks, 21 days (294 prompts) | Study plan |
 | Minimum gap | 15 minutes | One prompt always closes before the next |
-| Alert | Acts as an alarm: 25-second buzz, optional alarm sound, wakes a locked phone | Works in vibrate mode, silent mode and most Do Not Disturb modes |
+| Alert | Acts as an alarm: 30-second buzz, then up to 30 seconds of alarm sound if you don't react (optional), wakes a locked phone | Works in vibrate mode, silent mode and most Do Not Disturb modes |
 | Time to open | 10 minutes, then logged as missed | Same limit as Baumeister Study 2 |
 | Time to save | 14 minutes after the buzz | Stops half-finished surveys lingering |
 | Time zone change | Remaining prompts are redrawn for local hours | Travel |
+| When you can't answer | Silence it, then answer within the 10 minutes or let it count as missed | The studies had 57% (Beaty) and 75% (Baumeister) of prompts answered |
 | Results | Hidden until the study ends | Avoids changing your behavior |
 
 | Question | Follows |
