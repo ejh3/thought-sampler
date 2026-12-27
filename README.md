@@ -6,27 +6,37 @@ weeks compares your answers with published studies.
 
 | A prompt | The survey | The results |
 | --- | --- | --- |
-| <img src="docs/screens/cover.png" width="240" alt="Dark screen asking: What were you just thinking? with Answer and Silence buttons"> | <img src="docs/screens/survey.png" width="240" alt="Four short questions answered by tapping"> | <img src="docs/screens/results.png" width="240" alt="Your rates as bars with study averages marked"> |
+| <img src="docs/screens/cover.png" width="240" alt="Dark screen asking: What were you just thinking? with Answer and Silence buttons"> | <img src="docs/screens/survey.png" width="240" alt="Four short questions answered by tapping"> | <img src="docs/screens/results.png" width="240" alt="Your result and its likely range on a 0 to 100% line, with each study average marked and named"> |
 
 *Screens show made-up data.*
 
 - **Private.** The app has no internet permission. Data stays on your phone until you export it.
 - **Hard to miss.** Prompts act like alarms, and get through vibrate mode and most Do Not Disturb modes.
 - **Unbiased.** Prompt times and results stay hidden until the study ends.
+- **Quiet when you sleep.** Prompts stay inside hours you choose, and one tap on "Going to sleep" silences the rest.
 - **Yours to analyze.** Everything exports as one CSV file.
+- **Six languages.** English, Spanish, French, German, Brazilian Portuguese and Simplified Chinese.
 
 ## Use it
 
-You need Android 10 or later. For now, [build the app](#build) and install the APK. Then, in the app:
+You need Android 10 or later. Download the APK from the
+[latest release](https://github.com/ejh3/thought-sampler/releases/latest), open it on your phone, and allow the install
+when Android asks. Then, in the app:
 
 1. Allow everything in step 1, so prompts can reach you. On Samsung phones, also add the app to **Settings > Battery >
    Background usage limits > Never auto sleeping apps**.
 2. Read "How to answer". It takes about two minutes and has five practice examples.
 3. Send yourself a practice prompt with the phone locked. Practice is never counted.
-4. Pick a first day in your normal routine and start.
+4. Set your active hours, the same every day or different by weekday. Prompts never come outside them.
+5. Pick a first day in your normal routine and start. The recommended plan is 21 days with one prompt an hour.
 
 When a prompt arrives, answer about the moment before the first buzz. If you're busy, tap Silence and answer within 10
 minutes, or let it count as missed. Never answer while driving.
+
+**Going to sleep early, or sleeping in?** Tap "Going to sleep" in the app, "Sleep" on the prompt, or the Sleep button in
+Quick Settings (add it by editing your Quick Settings). Everything stays quiet until your next active hours, or for an hour
+or two if you choose. Prompts in that time are logged as `asleep`, not missed. Use it only for sleep: silencing busy or
+boring moments would skew your results. Do Not Disturb and bedtime modes don't stop prompts, because the app comes through them.
 
 **Back up now and then.** Uninstalling the app or losing the phone loses the data. Use Tools > "Back up raw data", and
 avoid opening the file before the study ends.
@@ -35,23 +45,27 @@ avoid opening the file before the study ends.
 
 ```mermaid
 flowchart LR
-    A[Start study] --> B[Draw 1 random time per hour<br>14 a day, 21 days]
+    A[Start study] --> B[Draw 1 random time per hour<br>within your active hours, 21 days]
     B --> C[Buzz]
     C -->|opened within 10 min| D[Survey]
     C -->|not opened| M[missed]
+    B -->|you marked it as sleep| S[asleep]
     C -->|phone off or notifications off| N[not_delivered]
     D -->|saved| E[answered]
     D -->|thought is gone| F[no_recall]
-    E & F & M & N --> G[(On-device database)]
+    E & F & M & N & S --> G[(On-device database)]
     G -->|any time| H[CSV]
-    G -->|after day 21| I[Results against the studies]
+    G -->|after the last day| I[Results against the studies]
 ```
 
 ## Design
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Schedule | One uniformly random time in each of 14 one-hour blocks, 21 days (294 prompts) | Study plan |
+| Schedule | One uniformly random time in each hour of your active hours. The default is 8 AM to 10 PM for 21 days, which makes 294 prompts | Study plan |
+| Adjustable | Active hours by weekday, 7 to 60 days, one prompt per 30, 60, 90 or 120 minutes | People in Gardner's study also chose their own hours (11 on average, from 5 to 18) and number of calls |
+| Changing hours mid-study | Applies from the next day, and redraws only later days | Today's times stay random |
+| Sleep button | Sends nothing until your next active hours, or for 1 or 2 hours. Left out of the response rate | Sleep was outside calling hours in the studies |
 | Minimum gap | 15 minutes | One prompt always closes before the next |
 | Alert | Acts as an alarm: 30-second buzz, then up to 30 seconds of alarm sound if you don't react (optional), wakes a locked phone | Works in vibrate mode, silent mode and most Do Not Disturb modes |
 | Time to open | 10 minutes, then logged as missed | Same limit as Baumeister Study 2 |
@@ -86,7 +100,9 @@ flowchart LR
   per answer and per prompt.
 - **Beaty and Baumeister S2 had no atemporal option**, so question 3 folds it into "present". Use question 2 for atemporal thought.
 - **Answer about the moment before the first buzz**, however long it takes you to pick up. `seconds_to_open` lets you check whether slow answers differ.
-- Prompts are one per hour here. The studies used 6 to 17 a day on their own schedules.
+- Prompts are one per hour by default. The studies used 6 to 17 a day on their own schedules.
+- **Translations have not been tested.** They were made by an AI and not checked by native speakers. The studies asked their
+  questions in English, so small differences in wording could shift answers.
 
 ## When a prompt can still be silent
 
@@ -95,7 +111,7 @@ but does not buzz. Both show up in the CSV as `do_not_disturb` = 1.
 
 ## CSV columns
 
-`status` is `answered`, `no_recall`, `missed` or `not_delivered`. Only `answered` rows are valid samples. Times are ISO 8601
+`status` is `answered`, `no_recall`, `missed`, `not_delivered` or `asleep`. Only `answered` rows are valid samples. Times are ISO 8601
 with the local offset. `past`, `present`, `future` and `no_temporal_aspect` are 0 or 1. `do_not_disturb` is 1 if the phone
 was in any Do Not Disturb mode when the prompt arrived. Practice prompts are never exported.
 
@@ -104,7 +120,7 @@ was in any Do Not Disturb mode when the prompt arrived. Practice prompts are nev
 Needs JDK 21 and Android SDK 36.
 
 ```
-./gradlew testDebugUnitTest   # tests, including a simulated 21-day study
+./gradlew testDebugUnitTest   # tests, including simulated 21-day studies
 ./gradlew installDebug        # install on a connected phone
 ```
 
@@ -116,29 +132,32 @@ version control. Updates must use the same key, or Android will make you uninsta
 
 ## Change it
 
-The code is small and has no dependencies beyond Jetpack Compose. All files are under `app/src/main/java/dev/thoughtsampler`.
+The code is small and has no dependencies beyond Jetpack Compose. All files are under `app/src/main/java/dev/thoughtsampler` unless the path says otherwise.
 
 | To change | Look in |
 | --- | --- |
-| Study length, prompts per day | `Study` in `core/Model.kt`, and the text in `MainActivity.kt` |
+| Any text, or a translation | `app/src/main/res/values*/strings.xml` |
+| Active hours, study length, prompt frequency | `Study` in `core/Model.kt`, and `Setup` in `MainActivity.kt` |
 | Response limits, minimum gap, how times are drawn | `core/Rules.kt` |
 | Questions | `ui/Survey.kt`, `Answer` in `core/Model.kt`, `Store.kt`, `core/Csv.kt` |
 | Benchmarks and results | `core/Stats.kt`, `ui/ResultsView.kt` |
 | Instructions and practice examples | `ui/Guide.kt` |
-| Buzz, sound and Do Not Disturb | `Sampler.kt` |
+| Buzz, sound, sleep and Do Not Disturb | `Sampler.kt` |
 
 `core/` has no Android code, so it is easy to test. Changing the schedule or questions makes the built-in comparisons less
 direct, so update the benchmarks too. If you change what is stored, raise the database version in `Store.kt` and add the
 new columns in `onUpgrade`, or people updating mid-study will lose data. If you publish your own version, change
 `applicationId` in `app/build.gradle.kts`.
 
-Issues and pull requests are welcome. Good places to start: a choice of study length, translations (the text is still in
-the code), and questions that can be edited without programming.
+To add a language, copy `res/values/strings.xml` to a new folder such as `res/values-it/` and translate it. The app follows
+the phone's language, and Android 13 and later also let you pick one for this app alone.
+
+Issues and pull requests are welcome. The most useful one right now is a native speaker checking a translation.
 
 ## Limits
 
 - Tested on an emulated Android 14 phone and one Samsung phone with Android 16. Other makers may delay prompts in their own ways.
-- Times are stratified, one per clock hour of your window, so prompts are not fully unpredictable.
+- Times are stratified, one per hour of your active hours by default, so prompts are not fully unpredictable.
 - One person's data can show a clear difference from a study average, not a population percentile.
 - This is a personal research tool, not a medical one.
 

@@ -19,17 +19,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.thoughtsampler.R
 import dev.thoughtsampler.core.Answer
 import dev.thoughtsampler.core.Company
 import dev.thoughtsampler.core.Dominant
 import dev.thoughtsampler.core.Recall
 
-private val durations = listOf(5 to "5 s", 10 to "10 s", 20 to "20 s", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min")
+private val durations = listOf(5, 10, 20, 30, 60, 120, 300)
 
 /** The questionnaire. [onSubmit] gets null when the thought can no longer be recalled. */
 @Composable
@@ -48,46 +50,51 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
         (past || present || future || none) && dominant != null && company != null
 
     Screen {
-        Title(if (practice) "Practice prompt" else "Just before the $time buzz")
-        Note("What was on your mind in the moment before the first buzz?")
-        TextButton(onClick = { onSubmit(null) }) { Text("I don't remember what I was thinking") }
+        Title(stringResource(if (practice) R.string.survey_title_practice else R.string.survey_title, time))
+        Note(stringResource(R.string.survey_intro))
+        TextButton(onClick = { onSubmit(null) }) { Text(stringResource(R.string.survey_no_recall)) }
 
-        Section("1. Were you recalling a specific experience from your own life?") {
+        Section("1. " + stringResource(R.string.q_memory)) {
             Choices {
-                Choice("Yes", recall == Recall.YES) { recall = Recall.YES }
-                Choice("No", recall == Recall.NO) { recall = Recall.NO }
-                Choice("Uncertain", recall == Recall.UNCERTAIN) { recall = Recall.UNCERTAIN }
+                Choice(stringResource(R.string.yes), recall == Recall.YES) { recall = Recall.YES }
+                Choice(stringResource(R.string.no), recall == Recall.NO) { recall = Recall.NO }
+                Choice(stringResource(R.string.uncertain), recall == Recall.UNCERTAIN) { recall = Recall.UNCERTAIN }
             }
             if (recall == Recall.YES) {
-                Text("For how long, up to the buzz? Your best estimate.", style = MaterialTheme.typography.titleSmall)
-                Choices { durations.forEach { (s, label) -> Choice(label, duration == s) { seconds = "$s" } } }
+                Text(stringResource(R.string.q_duration), style = MaterialTheme.typography.titleSmall)
+                Choices {
+                    durations.forEach {
+                        val label = if (it < 60) stringResource(R.string.dur_s, it) else stringResource(R.string.dur_min, it / 60)
+                        Choice(label, duration == it) { seconds = "$it" }
+                    }
+                }
                 OutlinedTextField(
                     seconds, { v -> seconds = v.filter(Char::isDigit).take(4) },
-                    label = { Text("Seconds") }, singleLine = true,
+                    label = { Text(stringResource(R.string.seconds)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
             }
         }
-        Section("2. What time periods did your thought concern?") {
-            Note("Select all that apply.")
+        Section("2. " + stringResource(R.string.q_periods)) {
+            Note(stringResource(R.string.select_all))
             Choices {
-                Choice("Past: more than 5 min ago", past, many = true) { past = !past; none = false }
-                Choice("Present: within 5 min of now", present, many = true) { present = !present; none = false }
-                Choice("Future: more than 5 min ahead", future, many = true) { future = !future; none = false }
-                Choice("No temporal aspect", none, many = true) { none = !none; past = false; present = false; future = false }
+                Choice(stringResource(R.string.past_5), past, many = true) { past = !past; none = false }
+                Choice(stringResource(R.string.present_5), present, many = true) { present = !present; none = false }
+                Choice(stringResource(R.string.future_5), future, many = true) { future = !future; none = false }
+                Choice(stringResource(R.string.no_time), none, many = true) { none = !none; past = false; present = false; future = false }
             }
         }
-        Section("3. Which one was dominant?") {
+        Section("3. " + stringResource(R.string.q_dominant)) {
             Choices {
-                Choice("Past", dominant == Dominant.PAST) { dominant = Dominant.PAST }
-                Choice("Present or atemporal", dominant == Dominant.PRESENT_OR_ATEMPORAL) { dominant = Dominant.PRESENT_OR_ATEMPORAL }
-                Choice("Future", dominant == Dominant.FUTURE) { dominant = Dominant.FUTURE }
+                Choice(stringResource(R.string.past), dominant == Dominant.PAST) { dominant = Dominant.PAST }
+                Choice(stringResource(R.string.present_atemporal), dominant == Dominant.PRESENT_OR_ATEMPORAL) { dominant = Dominant.PRESENT_OR_ATEMPORAL }
+                Choice(stringResource(R.string.future), dominant == Dominant.FUTURE) { dominant = Dominant.FUTURE }
             }
         }
-        Section("4. Were you alone or with others?") {
+        Section("4. " + stringResource(R.string.q_company)) {
             Choices {
-                Choice("Alone", company == Company.ALONE) { company = Company.ALONE }
-                Choice("With others", company == Company.WITH_OTHERS) { company = Company.WITH_OTHERS }
+                Choice(stringResource(R.string.alone), company == Company.ALONE) { company = Company.ALONE }
+                Choice(stringResource(R.string.with_others), company == Company.WITH_OTHERS) { company = Company.WITH_OTHERS }
             }
         }
         Button(
@@ -97,18 +104,18 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
                     Answer(recall!!, duration.takeIf { recall == Recall.YES }, past, present, future, none, dominant!!, company!!)
                 )
             },
-        ) { Text("Save") }
+        ) { Text(stringResource(R.string.save)) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Choices(content: @Composable () -> Unit) =
+internal fun Choices(content: @Composable () -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
 /** [many] tells screen readers whether several can be picked. The strong fill keeps it from relying on hue. */
 @Composable
-private fun Choice(label: String, selected: Boolean, many: Boolean = false, onClick: () -> Unit) = FilterChip(
+internal fun Choice(label: String, selected: Boolean, many: Boolean = false, onClick: () -> Unit) = FilterChip(
     selected, onClick, { Text(label, style = MaterialTheme.typography.bodyLarge) },
     Modifier.heightIn(min = 48.dp).semantics { role = if (many) Role.Checkbox else Role.RadioButton },
     colors = FilterChipDefaults.filterChipColors(

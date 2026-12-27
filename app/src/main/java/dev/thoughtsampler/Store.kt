@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import dev.thoughtsampler.core.Answer
 import dev.thoughtsampler.core.Company
 import dev.thoughtsampler.core.Dominant
+import dev.thoughtsampler.core.Hours
 import dev.thoughtsampler.core.Prompt
 import dev.thoughtsampler.core.Recall
 import dev.thoughtsampler.core.Status
@@ -33,13 +34,32 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
 
     var study: Study?
         get() = prefs.getString("start", null)?.let {
-            Study(LocalDate.parse(it), prefs.getInt("minute", 0), prefs.getInt("days", 21), prefs.getInt("blocks", 14))
+            // Before version 2 a study had one window, stored as its start and number of one-hour blocks.
+            val old = prefs.getInt("minute", 480).let { m -> Hours(m, m + prefs.getInt("blocks", 14) * 60) }
+            Study(
+                LocalDate.parse(it), prefs.getInt("days", 21),
+                prefs.getString("week", null)?.let(Hours::decode) ?: List(7) { old },
+                prefs.getInt("block_minutes", 60),
+                prefs.getString("old_week", null)?.let(Hours::decode), prefs.getInt("week_from", 0),
+            )
         }
         set(s) = prefs.edit().run {
-            if (s == null) clear() else putString("start", s.startDate.toString()).putInt("minute", s.startMinuteOfDay)
-                .putInt("days", s.days).putInt("blocks", s.blocks)
+            // Starting over keeps the settings and forgets only the study.
+            listOf("start", "minute", "days", "blocks", "week", "block_minutes", "old_week", "week_from").forEach { remove(it) }
+            if (s == null) listOf("ended", "zone", "sleep_from", "sleep_until").forEach { remove(it) }
+            else {
+                putString("start", s.startDate.toString()).putInt("days", s.days)
+                putString("week", Hours.encode(s.week)).putInt("block_minutes", s.blockMinutes)
+                s.oldWeek?.let { putString("old_week", Hours.encode(it)) }
+                putInt("week_from", s.weekFrom)
+            }
             check(commit())
         }
+
+    /** The latest stretch of sleep. Prompts in it are not sent. */
+    var sleep: LongRange
+        get() = prefs.getLong("sleep_from", 0) until prefs.getLong("sleep_until", 0)
+        set(v) = check(prefs.edit().putLong("sleep_from", v.first).putLong("sleep_until", v.last + 1).commit())
 
     /** Set when the study was ended early. */
     var endedEarly: Boolean
@@ -94,7 +114,8 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
         put("dominant", a.dominant.name); put("company", a.company.name)
     }
 
-    fun deleteScheduled() = writableDatabase.delete("prompt", "status=? AND practice=0", arrayOf(Status.SCHEDULED.name))
+    fun deleteScheduled(fromDay: Int = 0) =
+        writableDatabase.delete("prompt", "status=? AND practice=0 AND day>=?", arrayOf(Status.SCHEDULED.name, "$fromDay"))
     fun deleteAll() = writableDatabase.delete("prompt", null, null)
 
     private fun update(id: Long, values: ContentValues.() -> Unit) {

@@ -19,8 +19,8 @@ android {
         applicationId = "dev.thoughtsampler"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "2.0"
     }
     signingConfigs {
         if (keystore.containsKey("storeFile")) create("release") {
@@ -42,6 +42,7 @@ android {
     }
     kotlin { jvmToolchain(21); compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     buildFeatures { compose = true }
+    androidResources { generateLocaleConfig = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
@@ -60,6 +61,7 @@ dependencies {
 }
 
 tasks.withType<Test> {
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
     systemProperty("roborazzi.test.record", "true")
     // Lets Robolectric download its Android runtime from behind a proxy, if one is configured.
     listOf("https.proxyHost", "https.proxyPort", "javax.net.ssl.trustStore", "javax.net.ssl.trustStoreType")

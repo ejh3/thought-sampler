@@ -54,8 +54,11 @@ class SurveyActivity : ComponentActivity() {
         covering = unseen && intent.getBooleanExtra("alarm", false)
         if (covering) setContent {
             Cover(
+                sampler.nextStart()?.let { dayTime(it) },
                 onAnswer = { intent.removeExtra("alarm"); show() },
                 onSilence = { sampler.silence(id); finishAndRemoveTask() },
+                onSleepHour = { sampler.sleep(System.currentTimeMillis() + Sampler.HOUR); finishAndRemoveTask() },
+                onSleepNight = { sampler.nextStart()?.let { sampler.sleep(it) }; finishAndRemoveTask() },
             )
         } else showSurvey(id)
     }
@@ -65,14 +68,15 @@ class SurveyActivity : ComponentActivity() {
         setContent {
             if (prompt == null) {
                 Screen {
-                    Title("This prompt has closed")
-                    Note("It was logged as missed. Missing some is normal, so just answer the next one.")
-                    Button(onClick = { finishAndRemoveTask() }) { Text("Close") }
+                    Title(getString(R.string.closed_title))
+                    Note(getString(R.string.closed_text))
+                    Button(onClick = { finishAndRemoveTask() }) { Text(getString(R.string.close)) }
                 }
             } else key(id) {
-                Survey(DateFormat.getTimeFormat(this).format(Date(prompt.deliveredAt!!)), prompt.practice) { answer ->
+                val time = DateFormat.getTimeFormat(this).format(Date(prompt.deliveredAt!!))
+                Survey(time, prompt.practice) { answer ->
                     val saved = sampler.submit(id, answer)
-                    Toast.makeText(this, if (saved) "Saved" else "Too late, logged as missed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, if (saved) R.string.saved else R.string.too_late, Toast.LENGTH_SHORT).show()
                     finishAndRemoveTask()
                 }
             }

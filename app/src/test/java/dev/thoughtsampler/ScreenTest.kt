@@ -23,7 +23,7 @@ import java.util.Random
 /** Drives the real screens, and saves pictures of them to build/screens. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w400dp-h1500dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w400dp-h3200dp-xhdpi")
 class ScreenTest {
     @get:Rule val ui = createEmptyComposeRule()
     private val app: App = ApplicationProvider.getApplicationContext()
@@ -58,9 +58,10 @@ class ScreenTest {
         )
     }
 
-    @Test fun `waking the phone does not count as opening`() {
+    @Test @Config(qualifiers = "+h860dp") fun `waking the phone does not count as opening`() {
+        app.sampler.begin(Study(LocalDate.now())) // The sleep buttons only show during a study.
         app.sampler.practice(delayMs = 0)
-        val id = app.sampler.openPrompt()!!.id
+        val id = app.sampler.store.prompts().last { it.practice }.id
         ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id, alarm = true)).use {
             shot("cover")
             ui.onNodeWithText("Save").assertDoesNotExist()
@@ -80,9 +81,10 @@ class ScreenTest {
         }
     }
 
-    @Test fun `running hides results, finished shows them`() {
+    /** A study with 80 finished prompts, of which 71 were answered. */
+    private fun fakeStudy() {
         val store = app.sampler.store
-        app.sampler.begin(Study(LocalDate.now().minusDays(5), 0))
+        app.sampler.begin(Study(LocalDate.now().minusDays(5)))
         store.deleteAll()
         val r = Random(4)
         val now = System.currentTimeMillis()
@@ -100,13 +102,55 @@ class ScreenTest {
                     if (future) Dominant.FUTURE else if (past) Dominant.PAST else Dominant.PRESENT_OR_ATEMPORAL, Company.ALONE))
             }
         }
+    }
+
+    @Test fun `running hides results, finished shows them`() {
+        fakeStudy()
         ActivityScenario.launch(MainActivity::class.java).use {
-            ui.onNodeWithText("Against the studies").assertDoesNotExist()
+            ui.onNodeWithText("How to read this").assertDoesNotExist()
             shot("running")
+            ui.onNodeWithText("Going to sleep").performClick()
+            shot("sleeping")
+            ui.onNodeWithText("I'm awake").performClick()
+            ui.onNodeWithText("Change hours").performClick()
+            ui.onNodeWithText("Different by weekday").performClick()
+            ui.onNodeWithText("Mon").assertExists()
+            shot("hours")
+            ui.onNodeWithText("Save").performClick()
             ui.onNodeWithText("End study early").performClick()
             ui.onNodeWithText("End study").performClick()
-            ui.onNodeWithText("Against the studies").assertExists()
+            ui.onNodeWithText("How to read this").assertExists()
             shot("results")
         }
+    }
+
+    private fun everyScreen(name: String) {
+        ActivityScenario.launch(MainActivity::class.java).use { shot("$name-setup") }
+        fakeStudy()
+        ActivityScenario.launch(MainActivity::class.java).use { shot("$name-running") }
+        app.sampler.endEarly()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            ui.onAllNodesWithText("Gardner 2012", substring = true)[1].assertExists()
+            shot("$name-results")
+        }
+    }
+
+    @Test @Config(qualifiers = "+night") fun `dark screens`() = everyScreen("dark")
+    @Test @Config(fontScale = 1.6f) fun `large text screens`() = everyScreen("large")
+    @Test @Config(qualifiers = "+es") fun `Spanish screens`() = everyScreen("es")
+    @Test @Config(qualifiers = "+fr") fun `French screens`() = everyScreen("fr")
+    @Test @Config(qualifiers = "+de") fun `German screens`() = everyScreen("de")
+    @Test @Config(qualifiers = "+pt-rBR") fun `Portuguese screens`() = everyScreen("pt")
+    @Test @Config(qualifiers = "+zh-rCN") fun `Chinese screens`() = everyScreen("zh")
+
+    @Test fun `the cover can start a sleep`() {
+        app.sampler.begin(Study(LocalDate.now()))
+        app.sampler.practice(delayMs = 0)
+        val id = app.sampler.store.prompts().last { it.practice }.id
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id, alarm = true)).use {
+            ui.onNodeWithText("Sleep 1 hour").performClick()
+        }
+        assertEquals(Status.ASLEEP, app.sampler.store.prompt(id)!!.status)
+        assertTrue(app.sampler.sleepingUntil!! - System.currentTimeMillis() in 3_590_000..3_600_000)
     }
 }

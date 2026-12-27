@@ -4,10 +4,17 @@ import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+import android.text.format.DateUtils
 
 class App : Application() {
     val sampler by lazy { Sampler(this, Store(this)) }
 }
+
+/** Such as "Mon 8:00 AM", in the phone's language and clock style. */
+fun Context.dayTime(ms: Long): String =
+    DateUtils.formatDateTime(this, ms, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY)
 
 val Context.sampler get() = (applicationContext as App).sampler
 
@@ -18,6 +25,10 @@ class AlarmReceiver : BroadcastReceiver() {
             HUSH -> context.sampler.hush(id)
             SILENCE -> context.sampler.silence(id)
             ESCALATE -> context.sampler.escalate(id)
+            SLEEP -> context.sampler.run { nextStart()?.let(::sleep) }
+            SLEEP_HOUR -> context.sampler.run { sleep(System.currentTimeMillis() + Sampler.HOUR) }
+            SLEEP_MORE -> context.sampler.run { sleepingUntil?.let { sleep(it + Sampler.HOUR) } }
+            WAKE -> context.sampler.wake()
             else -> context.sampler.tick()
         }
     }
@@ -27,10 +38,31 @@ class AlarmReceiver : BroadcastReceiver() {
         const val HUSH = "hush"
         const val SILENCE = "silence"
         const val ESCALATE = "escalate"
+        const val SLEEP = "sleep"
+        const val SLEEP_HOUR = "sleep_hour"
+        const val SLEEP_MORE = "sleep_more"
+        const val WAKE = "wake"
     }
 }
 
 /** Alarms are lost on reboot and update, and must move when the clock or time zone changes. */
 class SystemEventReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = context.sampler.tick()
+    override fun onReceive(context: Context, intent: Intent) = context.sampler.run { tick(); showSleep() }
+}
+
+/** A Quick Settings button that starts a night's sleep, or ends it. Works from the lock screen. */
+class SleepTile : TileService() {
+    override fun onStartListening() = show()
+
+    override fun onClick() {
+        sampler.run { if (sleepingUntil != null) wake() else nextStart()?.let(::sleep) }
+        show()
+    }
+
+    private fun show() = qsTile?.run {
+        val until = sampler.sleepingUntil
+        state = if (until != null) Tile.STATE_ACTIVE else if (sampler.nextStart() != null) Tile.STATE_INACTIVE else Tile.STATE_UNAVAILABLE
+        subtitle = until?.let { getString(R.string.sleeping, dayTime(it)) }
+        updateTile()
+    } ?: Unit
 }

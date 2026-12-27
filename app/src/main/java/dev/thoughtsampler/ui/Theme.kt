@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,10 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.thoughtsampler.R
 
 private val Light = lightColorScheme(
     primary = Color(0xFF1F4E5F), onPrimary = Color.White,
@@ -62,7 +65,11 @@ fun Screen(content: @Composable ColumnScope.() -> Unit) {
 
 /** What a locked phone wakes to. The extra tap keeps a pocket from opening or answering a prompt. */
 @Composable
-fun Cover(onAnswer: () -> Unit, onSilence: () -> Unit) {
+fun Cover(
+    /** When a night's sleep would end, or null to leave the sleep buttons out. */
+    sleepUntil: String?,
+    onAnswer: () -> Unit, onSilence: () -> Unit, onSleepHour: () -> Unit, onSleepNight: () -> Unit,
+) {
     MaterialTheme(colorScheme = Dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
@@ -70,14 +77,22 @@ fun Cover(onAnswer: () -> Unit, onSilence: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("What were you just thinking?", style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
-                Text("Hold on to the moment before the first buzz.", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.prompt_title), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.cover_hold), textAlign = TextAlign.Center)
                 Button(onAnswer, Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                    Text("Answer", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.answer), style = MaterialTheme.typography.titleLarge)
                 }
-                OutlinedButton(onSilence, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Silence") }
+                OutlinedButton(onSilence, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.silence)) }
+                if (sleepUntil != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onSleepHour, Modifier.weight(1f).heightIn(min = 64.dp)) {
+                        Text(stringResource(R.string.sleep_1h), textAlign = TextAlign.Center)
+                    }
+                    OutlinedButton(onSleepNight, Modifier.weight(1f).heightIn(min = 64.dp)) {
+                        Text(stringResource(R.string.sleep_until, sleepUntil), textAlign = TextAlign.Center)
+                    }
+                }
                 Text(
-                    "Busy? Silence it and note the thought. You have 10 minutes from the first buzz to answer.",
+                    stringResource(R.string.cover_busy),
                     style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -101,7 +116,7 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
         }
     }

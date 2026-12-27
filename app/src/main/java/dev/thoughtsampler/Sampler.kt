@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import dev.thoughtsampler.core.Answer
+import dev.thoughtsampler.core.Hours
 import dev.thoughtsampler.core.Prompt
 import dev.thoughtsampler.core.Rules
 import dev.thoughtsampler.core.Status
@@ -62,9 +63,9 @@ class Sampler(
             }
         val high = NotificationManager.IMPORTANCE_HIGH
         notifications.createNotificationChannels(listOf(
-            channel(BUZZ, "1. Buzz", high, null, true),
-            channel(SOUND, "2. Sound, if you don't react", high, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), true),
-            channel(QUIET, "3. Silent reminder", NotificationManager.IMPORTANCE_LOW, null, false),
+            channel(BUZZ, context.getString(R.string.channel_buzz), high, null, true),
+            channel(SOUND, context.getString(R.string.channel_sound), high, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), true),
+            channel(QUIET, context.getString(R.string.channel_quiet), NotificationManager.IMPORTANCE_LOW, null, false),
         ))
     }
 
@@ -75,10 +76,72 @@ class Sampler(
         tick()
     }
 
+    /** Changes the active hours from tomorrow on. */
+    fun changeHours(week: List<Hours?>) {
+        tick()
+        val study = store.study!!.withWeek(week, today()!!)
+        store.study = study
+        draw(study, study.weekFrom)
+        tick()
+    }
+
+    private fun now() = Instant.ofEpochMilli(clock())
+
+    /** The current study day, negative before the start. */
+    fun today(): Int? = store.study?.dayAt(now(), ZoneId.systemDefault())
+
+    /** When active hours next begin, which is how long a night's sleep lasts. Null when no study is running. */
+    fun nextStart(): Long? {
+        if (finished) return null
+        val zone = ZoneId.systemDefault()
+        return store.study?.let { it.nextStart(now(), zone) ?: it.end(zone) }?.toEpochMilli()
+    }
+
+    /** When the current sleep ends, or null when awake. */
+    val sleepingUntil: Long? get() = store.sleep.let { if (clock() in it) it.last + 1 else null }
+
+    /** Stops any prompt that is going off and sends none before [until]. */
+    fun sleep(until: Long) {
+        tick()
+        store.prompts().filter { it.status == Status.PROMPTED && it.openedAt == null }.forEach {
+            hush(it.id)
+            notifications.cancel(it.id.toInt())
+            store.status(it.id, Status.ASLEEP)
+        }
+        cancelAlarms()
+        store.sleep = (if (sleepingUntil != null) store.sleep.first else clock()) until until
+        tick()
+        showSleep()
+    }
+
+    fun wake() {
+        tick() // Logs what was slept through before the sleep is cut short.
+        if (sleepingUntil != null) store.sleep = store.sleep.first until clock()
+        notifications.cancel(SLEEP_NOTE)
+        tick()
+    }
+
+    fun showSleep() {
+        val until = sleepingUntil ?: return
+        val app = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        notifications.notify(SLEEP_NOTE, Notification.Builder(context, QUIET)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setContentTitle(context.getString(R.string.sleeping, context.dayTime(until)))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(app)
+            .setTimeoutAfter(until - clock())
+            .addAction(action(R.string.sleep_awake, AlarmReceiver.WAKE, 0))
+            .addAction(action(R.string.sleep_more, AlarmReceiver.SLEEP_MORE, 0))
+            .build())
+    }
+
     fun endEarly() {
         cancelAlarms()
         store.deleteScheduled()
         store.endedEarly = true
+        notifications.cancel(SLEEP_NOTE)
         tick()
     }
 
@@ -109,8 +172,10 @@ class Sampler(
         if (study != null && !store.endedEarly && store.zone != ZoneId.systemDefault().id) draw(study)
 
         val now = clock()
+        val sleep = store.sleep
         for (p in store.prompts()) {
-            val status = Rules.settle(p, now)
+            val slept = p.status == Status.SCHEDULED && !p.practice && p.scheduledAt <= now && p.scheduledAt in sleep
+            val status = if (slept) Status.ASLEEP else Rules.settle(p, now)
             when {
                 status != p.status -> {
                     store.status(p.id, status)
@@ -187,14 +252,15 @@ class Sampler(
     fun canSetExactAlarms(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     /** Draws times for every block that has not happened yet, in the current time zone. */
-    private fun draw(study: Study) {
+    private fun draw(study: Study, fromDay: Int = 0) {
         val zone = ZoneId.systemDefault()
         cancelAlarms()
         store.transaction {
-            store.deleteScheduled()
+            store.deleteScheduled(fromDay)
             val used = store.prompts().filter { !it.practice }.map { it.day to it.block }.toSet()
-            for (day in 0 until study.days) {
-                Rules.drawDay(study.windowStart(day, zone).toInstant(), study.blocks, random).forEachIndexed { block, at ->
+            for (day in fromDay until study.days) {
+                val start = study.windowStart(day, zone)?.toInstant() ?: continue
+                Rules.drawDay(start, study.blocks(day), random, study.blockMinutes).forEachIndexed { block, at ->
                     if (day to block !in used) store.insert(false, day, block, at, zone.id)
                 }
             }
@@ -228,8 +294,8 @@ class Sampler(
         )
         val note = Notification.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(if (p.practice) "Practice: what were you just thinking?" else "What were you just thinking?")
-            .setContentText("Tap to answer about the moment before the first buzz.")
+            .setContentTitle(context.getString(if (p.practice) R.string.prompt_title_practice else R.string.prompt_title))
+            .setContentText(context.getString(R.string.prompt_text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open(alarm = false))
@@ -237,12 +303,20 @@ class Sampler(
             .setAutoCancel(true)
             .setTimeoutAfter(p.deliveredAt!! + Rules.OPEN_WINDOW - clock())
         if (channel != QUIET) note.setFullScreenIntent(open(alarm = true), true)
-            .addAction(Notification.Action.Builder(null, "Silence", broadcast(AlarmReceiver.SILENCE, p.id)).build())
+            .addAction(action(R.string.silence, AlarmReceiver.SILENCE, p.id))
+        nextStart()?.let {
+            note.addAction(action(R.string.sleep_1h, AlarmReceiver.SLEEP_HOUR, p.id))
+                .addAction(action(R.string.sleep_until, AlarmReceiver.SLEEP, p.id, context.dayTime(it)))
+        }
         notifications.notify(p.id.toInt(), note.build())
     }
 
+    private fun action(label: Int, action: String, id: Long, vararg args: Any) =
+        Notification.Action.Builder(null, context.getString(label, *args), broadcast(action, id)).build()
+
     private fun setAlarms(now: Long) {
-        store.prompts().filter { it.status == Status.SCHEDULED && it.scheduledAt > now }.take(ALARMS_AHEAD).forEach {
+        val sleep = store.sleep
+        store.prompts().filter { it.status == Status.SCHEDULED && it.scheduledAt > now && (it.practice || it.scheduledAt !in sleep) }.take(ALARMS_AHEAD).forEach {
             setAlarm(it.scheduledAt, alarm(it.id))
         }
     }
@@ -272,6 +346,9 @@ class Sampler(
         const val BUZZ_TIME = 30_000L
         const val SOUND_TIME = 30_000L
         private const val ALARMS_AHEAD = 40
+        /** Prompts use their own ids, which start at 1. */
+        private const val SLEEP_NOTE = 0
+        const val HOUR = 3_600_000L
 
         /** With [alarm], the phone woke itself and a cover screen comes first, so nobody has looked at it yet. */
         fun surveyIntent(context: Context, id: Long, alarm: Boolean = false): Intent =

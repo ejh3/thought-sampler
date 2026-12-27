@@ -29,14 +29,14 @@ class SamplerTest {
     private var now = 0L
     private lateinit var store: Store
     private lateinit var sampler: Sampler
-    private val study = Study(LocalDate.of(2027, 3, 1), 8 * 60) // Spans the US change to daylight saving time.
+    private val study = Study(LocalDate.of(2027, 3, 1)) // Spans the US change to daylight saving time.
     private val answer = Answer(Recall.NO, null, false, false, false, true, Dominant.PRESENT_OR_ATEMPORAL, Company.ALONE)
 
     @Before fun setUp() {
         zone("America/Chicago")
         shadowOf(notes).setNotificationsEnabled(true)
         org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        now = study.windowStart(0, ZoneId.systemDefault()).toInstant().toEpochMilli() - 86_400_000
+        now = study.windowStart(0, ZoneId.systemDefault())!!.toInstant().toEpochMilli() - 86_400_000
         store = Store(context).apply { sound = false } // Tests that need the later sound turn it on.
         sampler = Sampler(context, store) { now }
     }
@@ -182,6 +182,83 @@ class SamplerTest {
         shadowOf(notes).setNotificationsEnabled(false)
         nextAlarm()
         assertEquals(1, count(Status.NOT_DELIVERED))
+    }
+
+    private fun time(at: Long) = java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+
+    @Test fun `going to sleep quiets everything until the next start`() {
+        store.sound = true
+        sampler.begin(study); nextAlarm()
+        val p = sampler.openPrompt()!!
+        val morning = sampler.nextStart()!!
+        assertEquals(8 to p.day + 1, time(morning).run { hour to study.dayAt(toInstant(), zone) })
+        sampler.sleep(morning)
+        assertEquals(Status.ASLEEP, store.prompt(p.id)!!.status)
+        assertTrue(vibrator().isCancelled)
+        assertEquals(morning, sampler.sleepingUntil)
+        assertEquals(1, notes.activeNotifications.size) // Only the note that says so.
+        assertTrue(armed().all { it >= morning }) // Also no late sound for the one that was going off.
+        // A restart during sleep keeps it.
+        sampler = Sampler(context, store) { now }
+        now += 3 * 3_600_000L; sampler.tick()
+        assertNull(sampler.openPrompt())
+        assertTrue(armed().all { it >= morning })
+        assertTrue(nextAlarm())
+        assertNull(sampler.sleepingUntil)
+        assertEquals(p.day + 1, sampler.openPrompt()!!.day)
+        assertEquals(14, count(Status.ASLEEP))
+        assertEquals(0, count(Status.NOT_DELIVERED))
+        assertEquals(15, Csv.write(store.prompts()).trim().lines().size)
+        assertEquals(1, Results(store.prompts()).delivered)
+    }
+
+    @Test fun `waking early, naps and longer sleep`() {
+        sampler.begin(study); nextAlarm(); nextAlarm()
+        val start = now
+        sampler.sleep(now + Sampler.HOUR)
+        sampler.sleep(sampler.sleepingUntil!! + Sampler.HOUR)
+        assertEquals(start + 2 * Sampler.HOUR, sampler.sleepingUntil)
+        assertTrue(armed().all { it >= start + 2 * Sampler.HOUR })
+        now += Sampler.HOUR + 1_800_000
+        sampler.wake()
+        assertNull(sampler.sleepingUntil)
+        assertEquals(0, notes.activeNotifications.size)
+        assertTrue(count(Status.ASLEEP) in 2..4)
+        nextAlarm()
+        assertTrue(now - start < 3 * Sampler.HOUR)
+        assertNotNull(sampler.openPrompt())
+        assertEquals(0, count(Status.NOT_DELIVERED))
+        // Practice still works while asleep.
+        sampler.sleep(now + Sampler.HOUR); sampler.practice(delayMs = 0)
+        assertTrue(sampler.openPrompt()!!.practice)
+    }
+
+    @Test fun `an answer in progress survives the sleep button`() {
+        sampler.begin(study); nextAlarm()
+        val p = sampler.openPrompt()!!
+        sampler.open(p.id); sampler.sleep(sampler.nextStart()!!)
+        assertTrue(sampler.submit(p.id, answer))
+    }
+
+    @Test fun `changed hours apply from tomorrow`() {
+        sampler.begin(study)
+        repeat(5) { nextAlarm(); sampler.openPrompt()!!.let { sampler.open(it.id); sampler.submit(it.id, answer) } }
+        val today = real().filter { it.day == 0 }.map { it.id to it.scheduledAt }
+        val week = List(7) { if (it >= 5) null else Hours(10 * 60, 16 * 60) }
+        sampler.changeHours(week)
+        assertEquals(today, real().filter { it.day == 0 }.map { it.id to it.scheduledAt })
+        assertEquals(14 + 14 * 6, real().size) // 14 weekdays are left.
+        assertEquals(store.study!!.total, real().size)
+        real().filter { it.day > 0 }.forEach { assertTrue(time(it.scheduledAt).hour in 10..15 && time(it.scheduledAt).dayOfWeek.value <= 5) }
+        assertTrue(armed().all { t -> real().any { it.scheduledAt == t } })
+        zone("America/Los_Angeles"); sampler.tick()
+        assertEquals(store.study!!.total, real().size)
+    }
+
+    @Test fun `a study begun in version 1 keeps its hours`() {
+        context.getSharedPreferences("study", Context.MODE_PRIVATE).edit()
+            .putString("start", "2027-03-01").putInt("minute", 540).putInt("days", 21).putInt("blocks", 14).commit()
+        assertEquals(Study(LocalDate.of(2027, 3, 1), 21, List(7) { Hours(540, 540 + 840) }), store.study)
     }
 
     @Test fun `practice stays out of the data and reset clears everything`() {
