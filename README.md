@@ -25,7 +25,7 @@ The app has no internet permission, so data leaves the phone only when you expor
 | --- | --- | --- |
 | Schedule | One uniformly random time in each of 14 one-hour blocks, 21 days (294 prompts) | Study plan |
 | Minimum gap | 15 minutes | One prompt always closes before the next |
-| Alert | Acts as an alarm: 25-second buzz, optional alarm sound, wakes a locked phone | Works in vibrate mode and Do Not Disturb |
+| Alert | Acts as an alarm: 25-second buzz, optional alarm sound, wakes a locked phone | Works in vibrate mode, silent mode and most Do Not Disturb modes |
 | Time to open | 10 minutes, then logged as missed | Same limit as Baumeister Study 2 |
 | Time to save | 14 minutes after the buzz | Stops half-finished surveys lingering |
 | Time zone change | Remaining prompts are redrawn for local hours | Travel |
@@ -58,6 +58,11 @@ The app has no internet permission, so data leaves the phone only when you expor
 - **Beaty and Baumeister S2 had no atemporal option**, so question 3 folds it into "present". Use question 2 for atemporal thought.
 - **Answer about the moment before the first buzz**, however long it takes you to pick up. `seconds_to_open` lets you check whether slow answers differ.
 - Prompts are one per hour here. The studies used 6 to 17 a day on their own schedules.
+
+## When a prompt can still be silent
+
+Total-silence Do Not Disturb blocks everything. Silent mode combined with a mode that blocks alarms wakes the screen
+but does not buzz. Both show up in the CSV as `do_not_disturb` = 1.
 
 ## CSV columns
 
