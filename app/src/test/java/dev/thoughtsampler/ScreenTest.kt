@@ -58,6 +58,19 @@ class ScreenTest {
         )
     }
 
+    @Test fun `waking the phone does not count as opening`() {
+        app.sampler.practice(delayMs = 0)
+        val id = app.sampler.openPrompt()!!.id
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id, alarm = true)).use {
+            shot("cover")
+            ui.onNodeWithText("Save").assertDoesNotExist()
+            assertNull(app.sampler.store.prompt(id)!!.openedAt)
+            ui.onNodeWithText("Answer").performClick()
+            ui.onNodeWithText("Save").assertExists()
+            assertNotNull(app.sampler.store.prompt(id)!!.openedAt)
+        }
+    }
+
     @Test fun `setup and guide`() {
         ActivityScenario.launch(MainActivity::class.java).use {
             shot("setup")

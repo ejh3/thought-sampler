@@ -22,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,6 +114,7 @@ class MainActivity : ComponentActivity() {
         }
         Section("3. Try a prompt") {
             Note("Sends one practice prompt in 10 seconds. Lock your phone to test it properly. Practice is never counted.")
+            SoundSwitch()
             OutlinedButton(enabled = sampler.canNotify(), onClick = {
                 sampler.practice()
                 Toast.makeText(this@MainActivity, "Coming in 10 seconds", Toast.LENGTH_SHORT).show()
@@ -153,10 +155,7 @@ class MainActivity : ComponentActivity() {
         }
         Section("Tools") {
             OutlinedButton(onClick = openGuide) { Text("How to answer") }
-            OutlinedButton(onClick = {
-                startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, Sampler.CHANNEL))
-            }) { Text("Sound and vibration") }
+            SoundSwitch()
             ExportButton("Back up raw data")
             Note("A backup holds your individual answers, so save it without opening it. Uninstalling the app deletes its data.")
             TextButton(onClick = { confirm = true }) { Text("End study early") }
@@ -193,7 +192,9 @@ class MainActivity : ComponentActivity() {
         val notify = sampler.canNotify()
         val exact = sampler.canSetExactAlarms()
         val battery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        if (notify && exact && battery && !showDone) return
+        val wake = sampler.canWakeScreen()
+        val dnd = sampler.canOverrideDnd()
+        if (notify && exact && battery && wake && dnd && !showDone) return
 
         Section(if (showDone) "1. Allow prompts to reach you" else "Prompts may not reach you") {
             if (notify) Note("✓ Notifications are on") else Button(onClick = {
@@ -203,10 +204,28 @@ class MainActivity : ComponentActivity() {
             if (!exact) Button(onClick = { startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app)) }) {
                 Text("Allow exact timing")
             }
+            if (wake) Note("✓ Prompts can wake the screen") else Button(onClick = {
+                if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, app))
+            }) { Text("Let prompts wake the screen") }
+            if (dnd) Note("✓ Prompts come through Do Not Disturb") else {
+                Button(onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }) {
+                    Text("Come through Do Not Disturb")
+                }
+                Note("Pick Thought Sampler in the list. Without this, a mode that blocks alarms also blocks prompts.")
+            }
             if (battery) Note("✓ Battery saving won't delay prompts") else Button(onClick = {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
             }) { Text("Stop battery saving from delaying prompts") }
         }
+    }
+
+    @Composable
+    private fun SoundSwitch() = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Alarm sound")
+            Note("Adds your alarm sound to the 25-second buzz. It plays at alarm volume, even in vibrate mode.")
+        }
+        Switch(sampler.store.sound, { sampler.store.sound = it; version++ })
     }
 
     @Composable

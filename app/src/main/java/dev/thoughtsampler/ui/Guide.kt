@@ -38,7 +38,7 @@ fun Guide(onBack: () -> Unit) {
     Screen {
         Title("How to answer")
         Section("When it buzzes") {
-            Text("Notice what was on your mind just before the vibration, then answer right away.")
+            Text("Notice what was on your mind just before the first buzz, then answer right away.")
             Text("If the thought is gone, tap \"I don't remember\". Don't search for it.")
             Text("Answer during ordinary activities too: working, eating, gaming, doing nothing.")
             Text("Don't try to reminisce more or less than usual.")

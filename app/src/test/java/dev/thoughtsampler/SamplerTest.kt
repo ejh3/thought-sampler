@@ -129,6 +129,24 @@ class SamplerTest {
         assertTrue(armed().all { t -> real().any { it.scheduledAt == t && it.status == Status.SCHEDULED } })
     }
 
+    @Test fun `prompts behave like alarms`() {
+        for (sound in listOf(false, true)) {
+            store.sound = sound
+            sampler.practice(delayMs = 0)
+            val n = notes.activeNotifications.last { it.notification.channelId == sampler.channel }.notification
+            val c = notes.getNotificationChannel(n.channelId)
+            assertEquals(android.media.AudioAttributes.USAGE_ALARM, c.audioAttributes.usage)
+            assertEquals(sound, c.sound != null)
+            assertEquals(25_000L, c.vibrationPattern.sum())
+            assertEquals(android.app.Notification.CATEGORY_ALARM, n.category)
+            assertNotNull(n.fullScreenIntent)
+            val vibrator = shadowOf(context.getSystemService(android.os.Vibrator::class.java))
+            assertTrue(vibrator.isVibrating)
+            sampler.open(sampler.openPrompt()!!.id)
+            assertTrue(vibrator.isCancelled)
+        }
+    }
+
     @Test fun `turned-off notifications are logged as not delivered`() {
         sampler.begin(study)
         shadowOf(notes).setNotificationsEnabled(false)

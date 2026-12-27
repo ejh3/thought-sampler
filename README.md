@@ -25,6 +25,7 @@ The app has no internet permission, so data leaves the phone only when you expor
 | --- | --- | --- |
 | Schedule | One uniformly random time in each of 14 one-hour blocks, 21 days (294 prompts) | Study plan |
 | Minimum gap | 15 minutes | One prompt always closes before the next |
+| Alert | Acts as an alarm: 25-second buzz, optional alarm sound, wakes a locked phone | Works in vibrate mode and Do Not Disturb |
 | Time to open | 10 minutes, then logged as missed | Same limit as Baumeister Study 2 |
 | Time to save | 14 minutes after the buzz | Stops half-finished surveys lingering |
 | Time zone change | Remaining prompts are redrawn for local hours | Travel |
@@ -55,13 +56,14 @@ The app has no internet permission, so data leaves the phone only when you expor
 - **Gardner divided by all calls made**, and did not report how many went unanswered. The app shows your rate both
   per answer and per prompt.
 - **Beaty and Baumeister S2 had no atemporal option**, so question 3 folds it into "present". Use question 2 for atemporal thought.
+- **Answer about the moment before the first buzz**, however long it takes you to pick up. `seconds_to_open` lets you check whether slow answers differ.
 - Prompts are one per hour here. The studies used 6 to 17 a day on their own schedules.
 
 ## CSV columns
 
 `status` is `answered`, `no_recall`, `missed` or `not_delivered`. Only `answered` rows are valid samples. Times are ISO 8601
 with the local offset. `past`, `present`, `future` and `no_temporal_aspect` are 0 or 1. `do_not_disturb` is 1 if the phone
-was in Do Not Disturb when the prompt arrived. Practice prompts are never exported.
+was in any Do Not Disturb mode when the prompt arrived. Practice prompts are never exported.
 
 ## Build
 

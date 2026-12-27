@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -19,10 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 private val Light = lightColorScheme(
@@ -31,7 +35,7 @@ private val Light = lightColorScheme(
     secondaryContainer = Color(0xFFCFE4EC), onSecondaryContainer = Color(0xFF0B2A35),
     tertiary = Color(0xFFB4531F),
     background = Color(0xFFF7F8F8), surface = Color(0xFFF7F8F8),
-    surfaceContainerHighest = Color.White, onSurface = Color(0xFF1A2023), onSurfaceVariant = Color(0xFF4C585D),
+    surfaceContainerHighest = Color.White, surfaceContainerHigh = Color.White, onSurface = Color(0xFF1A2023), onSurfaceVariant = Color(0xFF4C585D),
 )
 private val Dark = darkColorScheme(
     primary = Color(0xFF9CCBDB), onPrimary = Color(0xFF06303F),
@@ -39,7 +43,7 @@ private val Dark = darkColorScheme(
     secondaryContainer = Color(0xFF24505F), onSecondaryContainer = Color(0xFFD5ECF4),
     tertiary = Color(0xFFF2A277),
     background = Color(0xFF101416), surface = Color(0xFF101416),
-    surfaceContainerHighest = Color(0xFF1C2326), onSurface = Color(0xFFE2E7E9), onSurfaceVariant = Color(0xFFAAB6BB),
+    surfaceContainerHighest = Color(0xFF1C2326), surfaceContainerHigh = Color(0xFF1C2326), onSurface = Color(0xFFE2E7E9), onSurfaceVariant = Color(0xFFAAB6BB),
 )
 
 @Composable
@@ -51,6 +55,26 @@ fun Screen(content: @Composable ColumnScope.() -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,
             )
+        }
+    }
+}
+
+/** What a locked phone wakes to. The extra tap keeps a pocket from opening or answering a prompt. */
+@Composable
+fun Cover(onAnswer: () -> Unit) {
+    MaterialTheme(colorScheme = Dark) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                Modifier.safeDrawingPadding().padding(32.dp),
+                verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("What were you just thinking?", style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
+                Text("Hold on to the moment before the first buzz.", textAlign = TextAlign.Center)
+                Button(onAnswer, Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+                    Text("Answer", style = MaterialTheme.typography.titleLarge)
+                }
+            }
         }
     }
 }

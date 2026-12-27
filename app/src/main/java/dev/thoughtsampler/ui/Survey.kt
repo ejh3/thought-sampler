@@ -45,7 +45,7 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
 
     Screen {
         Title(if (practice) "Practice prompt" else "Just before the $time buzz")
-        Note("What was on your mind in the moment before the vibration?")
+        Note("What was on your mind in the moment before the first buzz?")
         TextButton(onClick = { onSubmit(null) }) { Text("I don't remember what I was thinking") }
 
         Section("1. Were you recalling a specific experience from your own life?") {
