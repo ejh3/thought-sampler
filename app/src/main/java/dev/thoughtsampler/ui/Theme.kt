@@ -1,0 +1,77 @@
+package dev.thoughtsampler.ui
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+private val Light = lightColorScheme(
+    primary = Color(0xFF1F4E5F), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCFE4EC), onPrimaryContainer = Color(0xFF0B2A35),
+    secondaryContainer = Color(0xFFCFE4EC), onSecondaryContainer = Color(0xFF0B2A35),
+    tertiary = Color(0xFFB4531F),
+    background = Color(0xFFF7F8F8), surface = Color(0xFFF7F8F8),
+    surfaceContainerHighest = Color.White, onSurface = Color(0xFF1A2023), onSurfaceVariant = Color(0xFF4C585D),
+)
+private val Dark = darkColorScheme(
+    primary = Color(0xFF9CCBDB), onPrimary = Color(0xFF06303F),
+    primaryContainer = Color(0xFF24505F), onPrimaryContainer = Color(0xFFD5ECF4),
+    secondaryContainer = Color(0xFF24505F), onSecondaryContainer = Color(0xFFD5ECF4),
+    tertiary = Color(0xFFF2A277),
+    background = Color(0xFF101416), surface = Color(0xFF101416),
+    surfaceContainerHighest = Color(0xFF1C2326), onSurface = Color(0xFFE2E7E9), onSurfaceVariant = Color(0xFFAAB6BB),
+)
+
+@Composable
+fun Screen(content: @Composable ColumnScope.() -> Unit) {
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
+fun Title(text: String) =
+    Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+
+@Composable
+fun Note(text: String) =
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+@Composable
+fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            content()
+        }
+    }
+}
