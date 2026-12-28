@@ -102,12 +102,22 @@ class CoreTest {
         assertEquals(0, Results(emptyList()).valid)
     }
 
+    @Test fun `notes are quoted, listed, and can be left out`() {
+        val a = answer(Recall.NO, null, "n", Dominant.PRESENT_OR_ATEMPORAL)
+        val prompts = listOf(prompt(1, Status.ANSWERED, a.copy(note = "Lunch, and \"why\"\nnow")), prompt(2, Status.ANSWERED, a))
+        assertTrue(Csv.write(prompts).contains(",America/Chicago,\"Lunch, and \"\"why\"\"\nnow\"\n"))
+        assertTrue(Csv.write(listOf(prompt(1, Status.ANSWERED, a.copy(note = "- lunch")))).contains(",America/Chicago, - lunch\n"))
+        assertFalse(Csv.write(prompts, notes = false).contains("Lunch"))
+        assertFalse(Csv.write(prompts, notes = false).contains("note"))
+        assertEquals(listOf(hour to "Lunch, and \"why\"\nnow"), Results(prompts).notes)
+    }
+
     @Test fun `csv has settled study prompts only`() {
         val lines = Csv.write(sample + prompt(10, Status.PROMPTED)).trim().lines()
         assertEquals(9, lines.size)
         assertTrue(lines.all { it.split(",").size == Csv.header.size })
         assertEquals(
-            "1,1,2,answered,1969-12-31T19:00:00-06:00,1969-12-31T19:00:00-06:00,1969-12-31T19:00:03-06:00,1969-12-31T19:00:09-06:00,3,9,yes,10,1,0,1,0,future,alone,0,America/Chicago",
+            "1,1,2,answered,1969-12-31T19:00:00-06:00,1969-12-31T19:00:00-06:00,1969-12-31T19:00:03-06:00,1969-12-31T19:00:09-06:00,3,9,yes,10,1,0,1,0,future,alone,0,America/Chicago,",
             lines[1],
         )
     }

@@ -255,6 +255,25 @@ class SamplerTest {
         assertEquals(store.study!!.total, real().size)
     }
 
+    @Test fun `updating a version 1 database keeps its answers`() {
+        store.close()
+        context.deleteDatabase("samples.db")
+        context.openOrCreateDatabase("samples.db", 0, null).use {
+            it.execSQL("""CREATE TABLE prompt(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, practice INTEGER NOT NULL, day INTEGER NOT NULL,
+                block INTEGER NOT NULL, scheduled_at INTEGER NOT NULL, zone TEXT NOT NULL, status TEXT NOT NULL,
+                delivered_at INTEGER, opened_at INTEGER, submitted_at INTEGER, dnd INTEGER,
+                recall TEXT, recall_s INTEGER, past INTEGER, present INTEGER, future INTEGER, atemporal INTEGER,
+                dominant TEXT, company TEXT)""")
+            it.execSQL("""INSERT INTO prompt VALUES(1,0,0,0,0,'UTC','ANSWERED',0,1,2,0,'NO',NULL,0,0,0,1,'PRESENT_OR_ATEMPORAL','ALONE')""")
+            it.version = 1
+        }
+        store = Store(context)
+        assertEquals(answer, store.prompt(1)!!.answer)
+        store.answered(1, 3, answer.copy(note = "x"))
+        assertEquals("x", store.prompt(1)!!.answer!!.note)
+    }
+
     @Test fun `a study begun in version 1 keeps its hours`() {
         context.getSharedPreferences("study", Context.MODE_PRIVATE).edit()
             .putString("start", "2027-03-01").putInt("minute", 540).putInt("days", 21).putInt("blocks", 14).commit()

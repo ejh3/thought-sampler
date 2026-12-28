@@ -49,11 +49,13 @@ class ScreenTest {
             ui.onAllNodesWithText("Future")[0].performClick()
             ui.onNodeWithText("Save").assertIsNotEnabled()
             ui.onNodeWithText("With others").performClick()
+            ui.onNodeWithText("Save").assertIsEnabled() // The note is optional.
+            ui.onNodeWithText("Optional. A few words are enough.").performTextInput(" Whether to call Sam back ")
             shot("survey")
             ui.onNodeWithText("Save").assertIsEnabled().performClick()
         }
         assertEquals(
-            Answer(Recall.YES, 20, true, false, true, false, Dominant.FUTURE, Company.WITH_OTHERS),
+            Answer(Recall.YES, 20, true, false, true, false, Dominant.FUTURE, Company.WITH_OTHERS, "Whether to call Sam back"),
             app.sampler.store.prompt(id)!!.answer,
         )
     }
@@ -99,7 +101,8 @@ class ScreenTest {
                 val none = !past && kind > .65
                 store.answered(id, now - (80 - i) * 3_600_000L + 9_000, Answer(
                     if (recall) Recall.YES else Recall.NO, if (recall) 15 else null, past, !past && !future && !none, future, none,
-                    if (future) Dominant.FUTURE else if (past) Dominant.PAST else Dominant.PRESENT_OR_ATEMPORAL, Company.ALONE))
+                    if (future) Dominant.FUTURE else if (past) Dominant.PAST else Dominant.PRESENT_OR_ATEMPORAL, Company.ALONE,
+                    if (i % 20 == 1) "What to cook tonight" else null))
             }
         }
     }
@@ -120,6 +123,8 @@ class ScreenTest {
             ui.onNodeWithText("End study early").performClick()
             ui.onNodeWithText("End study").performClick()
             ui.onNodeWithText("How to read this").assertExists()
+            ui.onNodeWithText("Show notes (4)").performClick()
+            ui.onAllNodesWithText("What to cook tonight")[3].assertExists()
             shot("results")
         }
     }

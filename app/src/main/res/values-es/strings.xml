@@ -202,4 +202,9 @@
     <string name="why_4">Datos sobre tu vida, no una experiencia que estés recordando.</string>
     <string name="quiz_5">Recuerdas una historia que tus padres siempre cuentan sobre ti a los 10 años.</string>
     <string name="why_5">Una historia que conoces porque te la contaron. Contaría si recordaras el suceso mismo.</string>
+    <string name="q_note">¿Cuál era el pensamiento?</string>
+    <string name="note_hint">Opcional. Bastan unas palabras.</string>
+    <string name="res_notes">Lo que escribiste</string>
+    <string name="res_notes_show">Mostrar notas (%1$d)</string>
+    <string name="export_no_notes">Exportar sin notas, para compartir</string>
 </resources>

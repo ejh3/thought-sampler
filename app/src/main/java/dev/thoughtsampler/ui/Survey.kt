@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.thoughtsampler.R
@@ -44,6 +45,8 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
     var none by rememberSaveable { mutableStateOf(false) }
     var dominant by rememberSaveable { mutableStateOf<Dominant?>(null) }
     var company by rememberSaveable { mutableStateOf<Company?>(null) }
+
+    var note by rememberSaveable { mutableStateOf("") }
 
     val duration = seconds.toIntOrNull()
     val complete = recall != null && (recall != Recall.YES || duration != null) &&
@@ -97,11 +100,19 @@ fun Survey(time: String, practice: Boolean, onSubmit: (Answer?) -> Unit) {
                 Choice(stringResource(R.string.with_others), company == Company.WITH_OTHERS) { company = Company.WITH_OTHERS }
             }
         }
+        Section("5. " + stringResource(R.string.q_note)) {
+            // Last, so writing can't influence the answers that are compared with the studies.
+            OutlinedTextField(
+                note, { note = it.take(500) }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.note_hint)) }, maxLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            )
+        }
         Button(
             enabled = complete, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             onClick = {
                 onSubmit(
-                    Answer(recall!!, duration.takeIf { recall == Recall.YES }, past, present, future, none, dominant!!, company!!)
+                    Answer(recall!!, duration.takeIf { recall == Recall.YES }, past, present, future, none, dominant!!, company!!, note.trim().ifEmpty { null })
                 )
             },
         ) { Text(stringResource(R.string.save)) }

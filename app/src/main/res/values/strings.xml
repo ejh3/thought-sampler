@@ -203,4 +203,9 @@
     <string name="why_4">Facts about your life, not an experience you are recalling.</string>
     <string name="quiz_5">You remember a story your parents always tell about you at age 10.</string>
     <string name="why_5">A story you know from being told. It would count if you were recalling the event itself.</string>
+    <string name="q_note">What was the thought?</string>
+    <string name="note_hint">Optional. A few words are enough.</string>
+    <string name="res_notes">What you wrote</string>
+    <string name="res_notes_show">Show notes (%1$d)</string>
+    <string name="export_no_notes">Export without notes, for sharing</string>
 </resources>

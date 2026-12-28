@@ -16,7 +16,7 @@ import dev.thoughtsampler.core.Study
 import java.time.LocalDate
 
 /** All persistent state. Everything stays in the app's private storage. */
-class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1) {
+class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 2) {
     private val prefs = context.getSharedPreferences("study", Context.MODE_PRIVATE)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -26,11 +26,13 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
                 block INTEGER NOT NULL, scheduled_at INTEGER NOT NULL, zone TEXT NOT NULL, status TEXT NOT NULL,
                 delivered_at INTEGER, opened_at INTEGER, submitted_at INTEGER, dnd INTEGER,
                 recall TEXT, recall_s INTEGER, past INTEGER, present INTEGER, future INTEGER, atemporal INTEGER,
-                dominant TEXT, company TEXT)"""
+                dominant TEXT, company TEXT, note TEXT)"""
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
+        if (old < 2) db.execSQL("ALTER TABLE prompt ADD COLUMN note TEXT")
+    }
 
     var study: Study?
         get() = prefs.getString("start", null)?.let {
@@ -112,6 +114,7 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
         put("recall", a.recall.name); put("recall_s", a.recallSeconds)
         put("past", a.past); put("present", a.present); put("future", a.future); put("atemporal", a.atemporal)
         put("dominant", a.dominant.name); put("company", a.company.name)
+        put("note", a.note)
     }
 
     fun deleteScheduled(fromDay: Int = 0) =
@@ -135,7 +138,7 @@ class Store(context: Context) : SQLiteOpenHelper(context, "samples.db", null, 1)
             answer = str("recall")?.let {
                 Answer(
                     Recall.valueOf(it), long("recall_s")?.toInt(), bool("past"), bool("present"), bool("future"),
-                    bool("atemporal"), Dominant.valueOf(str("dominant")!!), Company.valueOf(str("company")!!),
+                    bool("atemporal"), Dominant.valueOf(str("dominant")!!), Company.valueOf(str("company")!!), str("note"),
                 )
             },
         )

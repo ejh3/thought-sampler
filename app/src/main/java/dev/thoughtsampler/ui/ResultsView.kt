@@ -1,5 +1,6 @@
 package dev.thoughtsampler.ui
 
+import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,8 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -24,6 +30,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -121,7 +128,19 @@ fun ResultsView(r: Results) {
             }))
         }
     }
+    if (r.notes.isNotEmpty()) Notes(r.notes)
     Note(stringResource(R.string.res_caveat))
+}
+
+@Composable
+private fun Notes(notes: List<Pair<Long, String>>) = Section(stringResource(R.string.res_notes)) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    if (!open) OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.res_notes_show, notes.size)) }
+    else notes.forEach { (at, text) ->
+        Note(DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL))
+        Text(text)
+    }
 }
 
 @Composable

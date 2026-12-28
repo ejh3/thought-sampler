@@ -318,8 +318,10 @@ class MainActivity : ComponentActivity() {
     private fun Finished() {
         var confirm by rememberSaveable { mutableStateOf(false) }
         Text(getString(if (sampler.store.endedEarly) R.string.ended_early else R.string.complete))
+        val results = remember(version) { Results(sampler.store.prompts()) }
         ExportButton(getString(R.string.export))
-        ResultsView(remember(version) { Results(sampler.store.prompts()) })
+        if (results.notes.isNotEmpty()) ExportButton(getString(R.string.export_no_notes), notes = false)
+        ResultsView(results)
         TextButton(onClick = { confirm = true }) { Text(getString(R.string.start_over)) }
         if (confirm) Confirm(
             getString(R.string.confirm_delete), getString(R.string.confirm_delete_text), getString(R.string.delete),
@@ -382,11 +384,11 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun ExportButton(label: String) {
+    private fun ExportButton(label: String, notes: Boolean = true) {
         val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
             if (uri != null) {
                 val message = runCatching {
-                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Csv.write(sampler.store.prompts()).toByteArray()) }
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Csv.write(sampler.store.prompts(), notes).toByteArray()) }
                 }.fold({ getString(R.string.saved) }, { getString(R.string.save_failed, it.message ?: "") })
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }

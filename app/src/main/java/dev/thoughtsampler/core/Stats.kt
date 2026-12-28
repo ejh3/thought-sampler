@@ -37,6 +37,9 @@ class Results(prompts: List<Prompt>) {
     /** Leaves out sleep, which the studies also kept outside their calling hours. */
     val delivered = study.size - notDelivered - asleep
 
+    /** Written notes with the time of their prompt, oldest first. */
+    val notes = study.sortedBy { it.scheduledAt }.mapNotNull { p -> p.answer?.note?.let { p.scheduledAt to it } }
+
     private fun of(test: (Answer) -> Boolean) = Estimate(answers.count(test), answers.size)
 
     val recall = of { it.recall == Recall.YES }

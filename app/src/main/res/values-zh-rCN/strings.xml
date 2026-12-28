@@ -202,4 +202,9 @@
     <string name="why_4">这是关于你生活的事实，不是你正在回想的经历。</string>
     <string name="quiz_5">你想起父母总讲的一个关于你 10 岁时的故事。</string>
     <string name="why_5">这是别人讲给你听的故事。如果你回想的是事件本身，就算。</string>
+    <string name="q_note">当时的想法是什么？</string>
+    <string name="note_hint">选填，几个字就够了。</string>
+    <string name="res_notes">你写下的内容</string>
+    <string name="res_notes_show">显示笔记 (%1$d)</string>
+    <string name="export_no_notes">导出（不含笔记），便于分享</string>
 </resources>

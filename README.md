@@ -6,7 +6,7 @@ weeks compares your answers with published studies.
 
 | A prompt | The survey | The results |
 | --- | --- | --- |
-| <img src="docs/screens/cover.png" width="240" alt="Dark screen asking: What were you just thinking? with Answer and Silence buttons"> | <img src="docs/screens/survey.png" width="240" alt="Four short questions answered by tapping"> | <img src="docs/screens/results.png" width="240" alt="Your result and its likely range on a 0 to 100% line, with each study average marked and named"> |
+| <img src="docs/screens/cover.png" width="240" alt="Dark screen asking: What were you just thinking? with Answer and Silence buttons"> | <img src="docs/screens/survey.png" width="240" alt="Four short questions answered by tapping, and an optional line of text"> | <img src="docs/screens/results.png" width="240" alt="Your result and its likely range on a 0 to 100% line, with each study average marked and named"> |
 
 *Screens show made-up data.*
 
@@ -80,6 +80,7 @@ flowchart LR
 | 2. Past, present, future (5 minute boundaries, pick any) or no temporal aspect | Baumeister et al. 2020, Study 1 |
 | 3. Dominant orientation | Beaty et al. 2018, Baumeister Study 2 |
 | 4. Alone or with others | Simplified from Baumeister et al. |
+| 5. What was the thought? (optional text) | Not from the studies. It comes last and is never used in a result, so it can't affect the comparisons |
 
 ### Benchmarks
 
@@ -113,7 +114,8 @@ but does not buzz. Both show up in the CSV as `do_not_disturb` = 1.
 
 `status` is `answered`, `no_recall`, `missed`, `not_delivered` or `asleep`. Only `answered` rows are valid samples. Times are ISO 8601
 with the local offset. `past`, `present`, `future` and `no_temporal_aspect` are 0 or 1. `do_not_disturb` is 1 if the phone
-was in any Do Not Disturb mode when the prompt arrived. Practice prompts are never exported.
+was in any Do Not Disturb mode when the prompt arrived. `note` is what you
+wrote about the thought, if anything. After the study you can also export without notes, for sharing. Practice prompts are never exported.
 
 ## Build
 

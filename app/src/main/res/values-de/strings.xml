@@ -202,4 +202,9 @@
     <string name="why_4">Fakten über dein Leben, kein Erlebnis, an das du dich erinnerst.</string>
     <string name="quiz_5">Du erinnerst dich an eine Geschichte, die deine Eltern immer über dich mit 10 Jahren erzählen.</string>
     <string name="why_5">Eine Geschichte, die du vom Erzählen kennst. Sie würde zählen, wenn du dich an das Ereignis selbst erinnern würdest.</string>
+    <string name="q_note">Was war der Gedanke?</string>
+    <string name="note_hint">Optional. Ein paar Worte genügen.</string>
+    <string name="res_notes">Was du geschrieben hast</string>
+    <string name="res_notes_show">Notizen anzeigen (%1$d)</string>
+    <string name="export_no_notes">Ohne Notizen exportieren, zum Teilen</string>
 </resources>

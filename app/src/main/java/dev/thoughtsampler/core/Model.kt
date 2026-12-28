@@ -93,6 +93,8 @@ data class Answer(
     val atemporal: Boolean,
     val dominant: Dominant,
     val company: Company,
+    /** What the thought was, in the participant's words. Optional, and never used in a result. */
+    val note: String? = null,
 )
 
 data class Prompt(
