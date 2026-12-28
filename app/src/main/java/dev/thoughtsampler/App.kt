@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.text.format.DateFormat
@@ -12,6 +13,14 @@ import java.util.Date
 
 class App : Application() {
     val sampler by lazy { Sampler(this, Store(this)) }
+
+    /** The prompt last opened or left on purpose, so the main screen doesn't open it again by itself. */
+    var handled = -1L
+    /** When a prompt was last put off, in elapsed time. The main screen may come up right behind it. */
+    var putOffAt = -PUT_OFF
+    val justPutOff get() = SystemClock.elapsedRealtime() - putOffAt < PUT_OFF
+
+    private companion object { const val PUT_OFF = 3_000L }
 }
 
 /** Such as "Mon 8:00 AM", in the phone's language and clock style. */

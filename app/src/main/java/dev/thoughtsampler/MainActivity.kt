@@ -2,6 +2,7 @@ package dev.thoughtsampler
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -71,9 +72,6 @@ import java.util.TimeZone
 private fun LocalDate.text() =
     format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd")))
 
-/** The prompt that was last opened by itself, so that going back doesn't open it again. */
-private var shown = -1L
-
 /** The shortest active hours that can be picked, in minutes. */
 private const val MIN_HOURS = 2 * 60
 
@@ -93,9 +91,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
-        // Someone opening the app with a prompt waiting most likely came to answer it. Going back leads here.
-        sampler.openPrompt()?.takeIf { it.id != shown }?.let {
-            shown = it.id
+        // Someone opening the app with a prompt waiting most likely came to answer it. This screen can also
+        // resume by itself when a prompt in front of it is put off, even under the lock screen.
+        val app = application as App
+        if (app.justPutOff || getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        sampler.openPrompt()?.takeIf { it.id != app.handled }?.let {
+            app.handled = it.id
             startActivity(Sampler.surveyIntent(this, it.id))
         }
     }

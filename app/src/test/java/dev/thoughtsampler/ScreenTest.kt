@@ -170,6 +170,39 @@ class ScreenTest {
         }
     }
 
+    private fun opened() = shadowOf(app).nextStartedActivity?.getLongExtra("id", -1)
+    private fun openApp() = ActivityScenario.launch(MainActivity::class.java).use { opened() }
+    private fun wait(ms: Long) = android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + ms)
+
+    @Test fun `silencing leaves the questions closed until the app is opened later`() {
+        val keyguard = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        for (locked in listOf(false, true)) for (back in listOf(false, true)) {
+            app.sampler.practice(delayMs = 0)
+            val id = app.sampler.openPrompt()!!.id
+            keyguard.setKeyguardLocked(locked)
+            ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id, alarm = true)).use { cover ->
+                if (back) cover.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                else ui.onNodeWithText("Silence").performClick()
+            }
+            assertEquals(Status.PROMPTED, app.sampler.store.prompt(id)!!.status)
+            assertNull(openApp()) // The main screen resuming right behind the cover.
+            wait(4_000)
+            if (locked) assertNull(openApp()) // Or later, still under the lock screen.
+            keyguard.setKeyguardLocked(false)
+            assertEquals(id, openApp())
+            app.sampler.store.status(id, Status.MISSED)
+        }
+    }
+
+    @Test fun `going back from a survey does not reopen it`() {
+        app.sampler.practice(delayMs = 0)
+        val id = app.sampler.openPrompt()!!.id
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id)).use { survey ->
+            survey.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        }
+        assertNull(openApp())
+    }
+
     @Test fun `going back keeps a half-finished survey`() {
         app.sampler.practice(delayMs = 0)
         val intent = Sampler.surveyIntent(app, app.sampler.openPrompt()!!.id)

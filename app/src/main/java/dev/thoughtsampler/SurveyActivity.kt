@@ -2,6 +2,7 @@ package dev.thoughtsampler
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -23,7 +24,9 @@ class SurveyActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Keeps a half-finished survey, so someone can check the main screen and come back to it.
-        onBackPressedDispatcher.addCallback(this) { if (surveying != null) moveTaskToBack(true) else finishAndRemoveTask() }
+        onBackPressedDispatcher.addCallback(this) {
+            surveying?.let { (application as App).handled = it; moveTaskToBack(true) } ?: putOff()
+        }
         show()
     }
 
@@ -39,6 +42,12 @@ class SurveyActivity : ComponentActivity() {
         super.onStart()
         // An unanswered cover should not greet the next unlock after its prompt has expired.
         if (covering && !sampler.isOpen(intent.getLongExtra("id", -1))) finishAndRemoveTask()
+    }
+
+    /** Closes the cover and leaves the prompt for later. */
+    private fun putOff() {
+        (application as App).putOffAt = SystemClock.elapsedRealtime()
+        finishAndRemoveTask()
     }
 
     private var covering = false
@@ -63,7 +72,7 @@ class SurveyActivity : ComponentActivity() {
             Cover(
                 sampler.nextStart()?.let { dayTime(it) }, clockTime(Rules.deadline(sampler.store.prompt(id)!!)),
                 onAnswer = { intent.removeExtra("alarm"); show() },
-                onSilence = { sampler.silence(id); finishAndRemoveTask() },
+                onSilence = { sampler.silence(id); putOff() },
                 onSleepHour = { sampler.sleep(System.currentTimeMillis() + Sampler.HOUR); finishAndRemoveTask() },
                 onSleepNight = { sampler.nextStart()?.let { sampler.sleep(it) }; finishAndRemoveTask() },
             )
