@@ -153,4 +153,15 @@ class ScreenTest {
         assertEquals(Status.ASLEEP, app.sampler.store.prompt(id)!!.status)
         assertTrue(app.sampler.sleepingUntil!! - System.currentTimeMillis() in 3_590_000..3_600_000)
     }
+
+    @Test fun `the quick settings button toggles sleep`() {
+        val tile = org.robolectric.Robolectric.setupService(SleepTile::class.java)
+        tile.onClick()
+        assertNull(app.sampler.sleepingUntil) // Nothing to silence without a study.
+        app.sampler.begin(Study(LocalDate.now()))
+        tile.onClick()
+        assertEquals(app.sampler.nextStart(), app.sampler.sleepingUntil)
+        tile.onClick()
+        assertNull(app.sampler.sleepingUntil)
+    }
 }
