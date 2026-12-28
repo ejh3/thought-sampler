@@ -76,11 +76,19 @@ flowchart LR
 
 | Question | Follows |
 | --- | --- |
-| 1. Recalling a specific experience? If yes, for how long? | Gardner et al. 2012 |
-| 2. Past, present, future (5 minute boundaries, pick any) or no temporal aspect | Baumeister et al. 2020, Study 1 |
-| 3. Dominant orientation | Beaty et al. 2018, Baumeister Study 2 |
+| 1. Were you remembering a specific moment from your own past? If yes, for how long? | Gardner et al. 2012. Their definition is "an episode of your personal past; a memory of something that you have personally experienced in your lifetime" |
+| 2. What time was your thought about? Past, present, future (5 minute boundaries) or no time aspect, pick any | Baumeister et al. 2020, Study 1, including the four options and picking several |
+| 3. Which was it mainly about? Pick one | Beaty et al. 2018 and Baumeister Study 2. Beaty counted a thought as present if people "were not immediately concerned with an aspect of their past or future" |
 | 4. Alone or with others | Simplified from Baumeister et al. |
 | 5. What was the thought? (optional text) | Not from the studies. It comes last and is never used in a result, so it can't affect the comparisons |
+
+**What is ours.** The papers don't print their survey screens in full, so the exact sentences are this app's, built around the
+quoted definitions. The hint that a memory usually counts as past, the explanation of how the questions fit together, and the
+worked examples are also ours, except the lost dog, which is from Gardner's instructions to participants.
+
+None of the papers says where a thought starts or ends. Gardner asked about "that very moment" and Baumeister about the most
+recent thought. The guide's aid for this, finishing the sentence "I was thinking about ___" for the instant before the buzz and
+picking several times only if the sentence needs them, is ours. It could make combined answers a little rarer than in Baumeister.
 
 ### Benchmarks
 
@@ -89,7 +97,7 @@ flowchart LR
 | Recalling a personal memory | 15.5% | Gardner (15.35% women, 15.74% men, SD about 10 points) |
 | Any past / only past | 9.0% / 3.8% | Baumeister S1, share of all thoughts |
 | Any future | 29.6% | Baumeister S1 |
-| No temporal aspect | 24.4% | Baumeister S1 |
+| No time aspect | 24.4% | Baumeister S1 |
 | Mainly past / present / future | 13% / 68% / 19% | Beaty |
 | Mainly past / present / future | 6.2% / 68.0% / 25.8% | Baumeister S2 |
 
@@ -99,7 +107,7 @@ flowchart LR
   and hours-long stretches don't count unless you recall one particular moment.
 - **Gardner divided by all calls made**, and did not report how many went unanswered. The app shows your rate both
   per answer and per prompt.
-- **Beaty and Baumeister S2 had no atemporal option**, so question 3 folds it into "present". Use question 2 for atemporal thought.
+- **Beaty and Baumeister S2 had no "no time aspect" option**, so question 3 folds it into "present". Use question 2 for thoughts with no time aspect.
 - **Answer about the moment before the first buzz**, however long it takes you to pick up. `seconds_to_open` lets you check whether slow answers differ.
 - Prompts are one per hour by default. The studies used 6 to 17 a day on their own schedules.
 - **Translations have not been tested.** They were made by an AI and not checked by native speakers. The studies asked their

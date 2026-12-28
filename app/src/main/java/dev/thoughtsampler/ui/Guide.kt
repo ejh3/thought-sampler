@@ -43,6 +43,10 @@ fun Guide(onBack: () -> Unit) {
             for (s in listOf(R.string.g_cant_1, R.string.g_cant_2, R.string.g_cant_3)) Text(stringResource(s))
             Note(stringResource(R.string.g_cant_4))
         }
+        Section(stringResource(R.string.g_one)) {
+            for (s in listOf(R.string.g_one_1, R.string.g_one_2, R.string.g_one_3)) Text(stringResource(s))
+            Note(stringResource(R.string.g_one_note))
+        }
         Section(stringResource(R.string.g_counts)) {
             Text(stringResource(R.string.g_counts_1))
             Text(stringResource(R.string.g_counts_2))
@@ -51,6 +55,12 @@ fun Guide(onBack: () -> Unit) {
         Section(stringResource(R.string.g_time)) {
             Text(stringResource(R.string.g_time_1))
             Text(stringResource(R.string.g_time_2))
+        }
+        Section(stringResource(R.string.g_fit)) {
+            Text(stringResource(R.string.g_fit_1))
+            Text(stringResource(R.string.g_fit_2))
+            HorizontalDivider()
+            Examples()
         }
         Section(stringResource(R.string.g_quiz)) {
             quiz.forEachIndexed { i, item ->
@@ -76,6 +86,30 @@ private fun Question(item: Item) {
             else { if (item.yes) R.string.wrong_yes else R.string.wrong_no },
             stringResource(item.why),
         ),
+        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** Thoughts with the answers to questions 1 to 3. */
+@Composable
+fun Examples() {
+    val past = R.string.past
+    val present = R.string.present
+    val future = R.string.future
+    val neither = R.string.present_atemporal
+    Example(R.string.ex_1, R.string.yes, listOf(past), past)
+    Example(R.string.ex_2, R.string.yes, listOf(past, future), future)
+    Example(R.string.ex_3, R.string.no, listOf(future), future)
+    Example(R.string.ex_4, R.string.no, listOf(present), neither)
+    Example(R.string.ex_5, R.string.no, listOf(R.string.no_time), neither)
+    Note(stringResource(R.string.ex_note))
+}
+
+@Composable
+private fun Example(@StringRes thought: Int, @StringRes memory: Int, times: List<Int>, @StringRes main: Int) {
+    Text(stringResource(thought))
+    Text(
+        "1. ${stringResource(memory)}   2. ${times.map { stringResource(it) }.joinToString(" + ")}   3. ${stringResource(main)}",
         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium,
     )
 }

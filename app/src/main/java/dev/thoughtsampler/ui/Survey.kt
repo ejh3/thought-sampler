@@ -1,5 +1,6 @@
 package dev.thoughtsampler.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,10 +10,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +65,7 @@ fun Survey(
     var dominant by rememberSaveable { mutableStateOf<Dominant?>(null) }
     var company by rememberSaveable { mutableStateOf<Company?>(null) }
 
+    var examples by rememberSaveable { mutableStateOf(false) }
     var note by rememberSaveable { mutableStateOf("") }
 
     val duration = seconds.toIntOrNull()
@@ -84,9 +90,14 @@ fun Survey(
     Screen(top = { TimeLeft(left, closesText) }) {
         Title(stringResource(if (practice) R.string.survey_title_practice else R.string.survey_title, time))
         Note(stringResource(R.string.survey_intro))
-        TextButton(onClick = { onSubmit(null) }) { Text(stringResource(R.string.survey_no_recall)) }
+        Row {
+            TextButton(onClick = { onSubmit(null) }, Modifier.weight(1f, fill = false)) { Text(stringResource(R.string.survey_no_recall)) }
+            TextButton(onClick = { examples = !examples }) { Text(stringResource(R.string.examples)) }
+        }
+        if (examples) Section(stringResource(R.string.examples)) { Examples() }
 
         Section("1. " + stringResource(R.string.q_memory)) {
+            Ask(R.string.pick_one, R.string.q_memory_hint)
             Choices {
                 Choice(stringResource(R.string.yes), recall == Recall.YES) { recall = Recall.YES }
                 Choice(stringResource(R.string.no), recall == Recall.NO) { recall = Recall.NO }
@@ -108,7 +119,7 @@ fun Survey(
             }
         }
         Section("2. " + stringResource(R.string.q_periods)) {
-            Note(stringResource(R.string.select_all))
+            Ask(R.string.select_all, R.string.q_periods_hint)
             Choices {
                 Choice(stringResource(R.string.past_5), past, many = true) { past = !past; none = false }
                 Choice(stringResource(R.string.present_5), present, many = true) { present = !present; none = false }
@@ -117,6 +128,7 @@ fun Survey(
             }
         }
         Section("3. " + stringResource(R.string.q_dominant)) {
+            Ask(R.string.pick_one, R.string.q_dominant_hint)
             Choices {
                 Choice(stringResource(R.string.past), dominant == Dominant.PAST) { dominant = Dominant.PAST }
                 Choice(stringResource(R.string.present_atemporal), dominant == Dominant.PRESENT_OR_ATEMPORAL) { dominant = Dominant.PRESENT_OR_ATEMPORAL }
@@ -124,6 +136,7 @@ fun Survey(
             }
         }
         Section("4. " + stringResource(R.string.q_company)) {
+            Ask(R.string.pick_one)
             Choices {
                 Choice(stringResource(R.string.alone), company == Company.ALONE) { company = Company.ALONE }
                 Choice(stringResource(R.string.with_others), company == Company.WITH_OTHERS) { company = Company.WITH_OTHERS }
@@ -142,6 +155,13 @@ fun Survey(
             onClick = ::submit,
         ) { Text(stringResource(R.string.save)) }
     }
+}
+
+/** Says how many answers to pick, and what the question means. */
+@Composable
+private fun Ask(@StringRes pick: Int, @StringRes hint: Int? = null) {
+    Text(stringResource(pick), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    if (hint != null) Note(stringResource(hint))
 }
 
 private fun secondsUntil(at: Long) = ((at - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
@@ -167,11 +187,17 @@ private fun TimeLeft(seconds: Long, closesText: String) {
 internal fun Choices(content: @Composable () -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
-/** [many] tells screen readers whether several can be picked. The strong fill keeps it from relying on hue. */
+/** A circle means one can be picked, and a box means several. The strong fill keeps it from relying on hue. */
 @Composable
 internal fun Choice(label: String, selected: Boolean, many: Boolean = false, onClick: () -> Unit) = FilterChip(
     selected, onClick, { Text(label, style = MaterialTheme.typography.bodyLarge) },
-    Modifier.heightIn(min = 48.dp).semantics { role = if (many) Role.Checkbox else Role.RadioButton },
+    leadingIcon = {
+        val on = MaterialTheme.colorScheme.onPrimary
+        if (many) Checkbox(
+            selected, null, colors = CheckboxDefaults.colors(checkedColor = on, checkmarkColor = MaterialTheme.colorScheme.primary),
+        ) else RadioButton(selected, null, colors = RadioButtonDefaults.colors(selectedColor = on))
+    },
+    modifier = Modifier.heightIn(min = 48.dp).semantics { role = if (many) Role.Checkbox else Role.RadioButton },
     colors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
     ),

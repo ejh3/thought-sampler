@@ -42,16 +42,19 @@ class ScreenTest {
             ui.onNodeWithText("Save").assertIsNotEnabled()
             ui.onNodeWithText("Yes").performClick()
             ui.onNodeWithText("20 s").performClick()
-            ui.onNodeWithText("No temporal aspect").performClick()
+            ui.onNodeWithText("No time aspect").performClick()
             ui.onNodeWithText("Past: more than 5 min ago").performClick()
             ui.onNodeWithText("Future: more than 5 min ahead").performClick()
-            ui.onNodeWithText("No temporal aspect").assertIsNotSelected()
+            ui.onNodeWithText("No time aspect").assertIsNotSelected()
             ui.onAllNodesWithText("Future")[0].performClick()
             ui.onNodeWithText("Save").assertIsNotEnabled()
             ui.onNodeWithText("With others").performClick()
             ui.onNodeWithText("Save").assertIsEnabled() // The note is optional.
             ui.onNodeWithText("Optional. A few words are enough.").performTextInput(" Whether to call Sam back ")
             shot("survey")
+            ui.onNodeWithText("Examples").performClick()
+            ui.onNodeWithText("1. Yes   2. Past + Future   3. Future").assertExists()
+            shot("examples")
             ui.onNodeWithText("Save").assertIsEnabled().performClick()
         }
         assertEquals(
@@ -130,6 +133,9 @@ class ScreenTest {
     }
 
     private fun everyScreen(name: String) {
+        app.sampler.practice(delayMs = 0)
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, app.sampler.openPrompt()!!.id)).use { shot("$name-survey") }
+        app.sampler.store.deleteAll()
         ActivityScenario.launch(MainActivity::class.java).use { shot("$name-setup") }
         fakeStudy()
         ActivityScenario.launch(MainActivity::class.java).use { shot("$name-running") }
@@ -220,7 +226,7 @@ class ScreenTest {
         app.sampler.store.delivered(id, System.currentTimeMillis() - Rules.SUBMIT_WINDOW + seconds * 1000, false)
         app.sampler.store.opened(id, System.currentTimeMillis())
         ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id)).use {
-            for (text in listOf("No", "No temporal aspect", "Present or atemporal")) ui.onNodeWithText(text).performClick()
+            for (text in listOf("No", "No time aspect", "Present, or no time")) ui.onNodeWithText(text).performClick()
             if (complete) ui.onNodeWithText("Alone").performClick()
             ui.onNodeWithText("Optional. A few words are enough.").performTextInput("A long story")
             shot("countdown")
