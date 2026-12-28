@@ -222,11 +222,19 @@
     <string name="ex_5">Le fonctionnement d\'un algorithme</string>
     <string name="ex_note">Le chien est un exemple de Gardner et al. Les autres viennent de cette application.</string>
     <string name="g_fit">Comment les questions s\'articulent</string>
-    <string name="g_fit_1">La question 1 demande si vous vous rappeliez quelque chose. Les questions 2 et 3 demandent sur quel temps portait la pensée. Un souvenir vient toujours de votre propre passé, donc un Oui à la question 1 va en général avec Passé à la question 2. L\'exception : ce qui date des 5 dernières minutes compte comme présent.</string>
-    <string name="g_fit_2">L\'inverse n\'est pas vrai. Un fait, comme l\'école où vous alliez, porte sur le passé, mais ce n\'est pas un moment précis : la question 1 est donc Non.</string>
+    <string name="g_fit_1">La première question demande si vous vous rappeliez quelque chose. Les deux suivantes demandent sur quel temps portait la pensée. Un souvenir vient toujours de votre propre passé, donc si vous vous rappeliez un moment, le temps est en général Passé. L\'exception : ce qui date des 5 dernières minutes compte comme présent.</string>
+    <string name="g_fit_2">L\'inverse n\'est pas vrai. Un fait, comme l\'école où vous alliez, porte sur le passé, mais ce n\'est pas un moment précis : vous ne vous en rappeliez donc pas un.</string>
     <string name="g_one">Ce qui compte comme une pensée</string>
     <string name="g_one_1">Prenez un instantané du moment juste avant la première vibration et complétez la phrase « Je pensais à ___ ». Ce qui remplit le blanc est la pensée. Inutile de savoir quand elle a commencé ou fini, et ce que vous pensiez une minute plus tôt ne compte pas.</string>
     <string name="g_one_2">Ne cochez plusieurs temps que si cette phrase en a besoin. « Quoi dire demain, d\'après l\'exposé de la semaine dernière » a besoin du passé et du futur. « Quoi dire demain » n\'a besoin que du futur.</string>
-    <string name="g_one_3">Ne vous tourmentez pas pour la question 2. Suivez votre première impression. La question 3 note le sujet principal.</string>
+    <string name="g_one_3">Ne vous tourmentez pas pour choisir les temps. Suivez votre première impression. La question suivante, sur quoi portait surtout la pensée, note le sujet principal.</string>
     <string name="g_one_note">La phrase est une aide propre à cette application. Gardner et al. interrogeaient sur ce moment précis et Baumeister et al. sur la pensée la plus récente, mais aucun ne dit où une pensée commence ou finit.</string>
+    <string name="exl_memory">Un souvenir ?</string>
+    <string name="exl_time">Quel temps ?</string>
+    <string name="exl_main">Surtout ?</string>
+    <string name="exw_1">Oui. Cela vous est arrivé, à un moment précis.</string>
+    <string name="exw_2">Oui. Vous vous rappeliez son effet.</string>
+    <string name="exw_3">Non. C\'est un projet, pas un souvenir.</string>
+    <string name="exw_4">Non. Vous la remarquez maintenant.</string>
+    <string name="exw_5">Non. C\'est un fait, pas un moment vécu.</string>
 </resources>

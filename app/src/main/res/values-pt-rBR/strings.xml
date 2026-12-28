@@ -222,11 +222,19 @@
     <string name="ex_5">Como funciona um algoritmo</string>
     <string name="ex_note">O cachorro é um exemplo de Gardner et al. Os outros são deste app.</string>
     <string name="g_fit">Como as perguntas se encaixam</string>
-    <string name="g_fit_1">A pergunta 1 quer saber se você estava lembrando. As perguntas 2 e 3 querem saber sobre que tempo era o pensamento. Uma lembrança é sempre do seu próprio passado, então um Sim na 1 geralmente vai com Passado na 2. A exceção é algo dos últimos 5 minutos, que conta como presente.</string>
-    <string name="g_fit_2">O contrário não vale. Um fato, como a escola em que você estudou, é sobre o passado, mas não é um momento específico, então a pergunta 1 é Não.</string>
+    <string name="g_fit_1">A primeira pergunta quer saber se você estava lembrando. As duas seguintes querem saber sobre que tempo era o pensamento. Uma lembrança é sempre do seu próprio passado, então, se você estava lembrando, o tempo geralmente é Passado. A exceção é algo dos últimos 5 minutos, que conta como presente.</string>
+    <string name="g_fit_2">O contrário não vale. Um fato, como a escola em que você estudou, é sobre o passado, mas não é um momento específico, então você não estava lembrando de um.</string>
     <string name="g_one">O que conta como um pensamento</string>
     <string name="g_one_1">Tire uma foto mental do instante antes da primeira vibração e complete a frase \"Eu estava pensando em ___\". O que preencher a lacuna é o pensamento. Não é preciso saber quando começou ou terminou, e o que você pensava um minuto antes não conta.</string>
     <string name="g_one_2">Marque vários tempos só se essa frase precisar deles. \"O que dizer amanhã, com base em como foi a palestra da semana passada\" precisa de passado e futuro. \"O que dizer amanhã\" precisa só de futuro.</string>
-    <string name="g_one_3">Não se preocupe demais com a pergunta 2. Fique com sua primeira impressão. A pergunta 3 registra o foco principal.</string>
+    <string name="g_one_3">Não se preocupe demais com quais tempos marcar. Fique com sua primeira impressão. A pergunta seguinte, sobre o que era principalmente, registra o foco principal.</string>
     <string name="g_one_note">A frase é uma ajuda própria deste app. Gardner et al. perguntavam sobre aquele exato momento e Baumeister et al. sobre o pensamento mais recente, mas nenhum diz onde um pensamento começa ou termina.</string>
+    <string name="exl_memory">Uma lembrança?</string>
+    <string name="exl_time">Que tempo?</string>
+    <string name="exl_main">Principalmente?</string>
+    <string name="exw_1">Sim. Aconteceu com você, em um momento específico.</string>
+    <string name="exw_2">Sim. Você lembrava como foi.</string>
+    <string name="exw_3">Não. É um plano, não uma lembrança.</string>
+    <string name="exw_4">Não. Você está notando agora.</string>
+    <string name="exw_5">Não. É um fato, não um momento que você viveu.</string>
 </resources>

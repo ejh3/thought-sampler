@@ -222,11 +222,19 @@
     <string name="ex_5">Wie ein Algorithmus funktioniert</string>
     <string name="ex_note">Der Hund ist ein Beispiel von Gardner et al. Die anderen stammen von dieser App.</string>
     <string name="g_fit">Wie die Fragen zusammenpassen</string>
-    <string name="g_fit_1">Frage 1 fragt, ob du dich erinnert hast. Die Fragen 2 und 3 fragen, um welche Zeit es ging. Eine Erinnerung stammt immer aus deiner eigenen Vergangenheit, daher gehört zu einem Ja in Frage 1 meist Vergangenheit in Frage 2. Die Ausnahme sind die letzten 5 Minuten, die als Gegenwart zählen.</string>
-    <string name="g_fit_2">Umgekehrt gilt das nicht. Ein Fakt, etwa auf welche Schule du gingst, betrifft die Vergangenheit, ist aber kein bestimmter Moment. Frage 1 ist dann Nein.</string>
+    <string name="g_fit_1">Die erste Frage fragt, ob du dich erinnert hast. Die nächsten beiden fragen, um welche Zeit es ging. Eine Erinnerung stammt immer aus deiner eigenen Vergangenheit. Wenn du dich erinnert hast, ist die Zeit also meist Vergangenheit. Die Ausnahme sind die letzten 5 Minuten, die als Gegenwart zählen.</string>
+    <string name="g_fit_2">Umgekehrt gilt das nicht. Ein Fakt, etwa auf welche Schule du gingst, betrifft die Vergangenheit, ist aber kein bestimmter Moment. Du hast dich also nicht an einen erinnert.</string>
     <string name="g_one">Was als ein Gedanke zählt</string>
     <string name="g_one_1">Mach eine Momentaufnahme des Augenblicks vor der ersten Vibration und ergänze den Satz „Ich dachte gerade an ___“. Was in die Lücke passt, ist der Gedanke. Du musst nicht wissen, wann er begann oder endete, und was du eine Minute vorher dachtest, zählt nicht.</string>
     <string name="g_one_2">Wähle nur dann mehrere Zeiten, wenn dieser Satz sie braucht. „Was ich morgen sage, nachdem der Vortrag letzte Woche so lief“ braucht Vergangenheit und Zukunft. „Was ich morgen sage“ braucht nur Zukunft.</string>
-    <string name="g_one_3">Zerbrich dir über Frage 2 nicht den Kopf. Nimm deinen ersten Eindruck. Frage 3 hält den Schwerpunkt fest.</string>
+    <string name="g_one_3">Zerbrich dir nicht den Kopf, welche Zeiten du wählst. Nimm deinen ersten Eindruck. Die nächste Frage, worum es hauptsächlich ging, hält den Schwerpunkt fest.</string>
     <string name="g_one_note">Der Satz ist eine eigene Hilfe dieser App. Gardner et al. fragten nach genau diesem Moment und Baumeister et al. nach dem letzten Gedanken, aber keine der Studien sagt, wo ein Gedanke anfängt oder endet.</string>
+    <string name="exl_memory">Erinnerung?</string>
+    <string name="exl_time">Welche Zeit?</string>
+    <string name="exl_main">Hauptsächlich?</string>
+    <string name="exw_1">Ja. Es ist dir selbst passiert, in einem bestimmten Moment.</string>
+    <string name="exw_2">Ja. Du hast dich erinnert, wie er ankam.</string>
+    <string name="exw_3">Nein. Das ist ein Plan, keine Erinnerung.</string>
+    <string name="exw_4">Nein. Du nimmst es gerade wahr.</string>
+    <string name="exw_5">Nein. Das ist ein Fakt, kein erlebter Moment.</string>
 </resources>

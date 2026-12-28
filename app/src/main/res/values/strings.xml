@@ -223,11 +223,19 @@
     <string name="ex_5">How an algorithm works</string>
     <string name="ex_note">The dog is Gardner et al.\'s example. The others are this app\'s.</string>
     <string name="g_fit">How the questions fit together</string>
-    <string name="g_fit_1">Question 1 asks whether you were remembering. Questions 2 and 3 ask what time the thought was about. A memory is always from your own past, so a Yes in question 1 usually goes with Past in question 2. The exception is something from the last 5 minutes, which counts as present.</string>
-    <string name="g_fit_2">It doesn\'t work the other way around. A fact such as where you went to school is about the past, but it isn\'t a specific moment, so question 1 is No.</string>
+    <string name="g_fit_1">The first question asks whether you were remembering. The next two ask what time the thought was about. A memory is always from your own past, so if you were remembering, the time is usually Past. The exception is something from the last 5 minutes, which counts as present.</string>
+    <string name="g_fit_2">It doesn\'t work the other way around. A fact such as where you went to school is about the past, but it isn\'t a specific moment, so you weren\'t remembering one.</string>
     <string name="g_one">What counts as one thought</string>
     <string name="g_one_1">Take a snapshot of the instant before the first buzz and finish the sentence \"I was thinking about ___\". Whatever fills the blank is the thought. You don\'t need to work out when it began or ended, and what you thought about a minute earlier doesn\'t count.</string>
     <string name="g_one_2">Pick several times only if that sentence needs them. \"What to say tomorrow, based on how last week\'s talk went\" needs past and future. \"What to say tomorrow\" needs only future.</string>
-    <string name="g_one_3">Don\'t agonize over question 2. Go with your first sense of it. Question 3 records the main focus.</string>
+    <string name="g_one_3">Don\'t agonize over which times to pick. Go with your first sense of it. The question after that, what it was mainly about, records the main focus.</string>
     <string name="g_one_note">The sentence is this app\'s own aid. Gardner et al. asked about \"that very moment\" and Baumeister et al. about the most recent thought, but neither says where a thought starts or ends.</string>
+    <string name="exl_memory">A memory?</string>
+    <string name="exl_time">What time?</string>
+    <string name="exl_main">Mainly about?</string>
+    <string name="exw_1">Yes. It happened to you, at one moment.</string>
+    <string name="exw_2">Yes. You were recalling how it went.</string>
+    <string name="exw_3">No. It\'s a plan, not a memory.</string>
+    <string name="exw_4">No. You\'re noticing it now.</string>
+    <string name="exw_5">No. It\'s a fact, not a moment you lived.</string>
 </resources>

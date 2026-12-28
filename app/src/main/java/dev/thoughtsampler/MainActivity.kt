@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import dev.thoughtsampler.core.Csv
 import dev.thoughtsampler.core.Hours
 import dev.thoughtsampler.core.Results
@@ -60,7 +61,9 @@ import dev.thoughtsampler.ui.ResultsView
 import dev.thoughtsampler.ui.Screen
 import dev.thoughtsampler.ui.Section
 import dev.thoughtsampler.ui.Title
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -91,10 +94,27 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
-        // Someone opening the app with a prompt waiting most likely came to answer it. This screen can also
-        // resume by itself when a prompt in front of it is put off, even under the lock screen.
+        waiting = lifecycleScope.launch { openWaitingPrompt() }
+    }
+
+    override fun onPause() {
+        waiting?.cancel()
+        super.onPause()
+    }
+
+    private var waiting: Job? = null
+
+    /**
+     * Someone opening the app with a prompt waiting most likely came to answer it. This screen can also
+     * resume by itself when a prompt in front of it is put off, even under the lock screen.
+     */
+    private suspend fun openWaitingPrompt() {
         val app = application as App
-        if (app.justPutOff || getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (app.justPutOff && !keyguard.isKeyguardLocked) return
+        // When the phone is unlocked, this screen resumes slightly before the lock screen counts as gone.
+        while (keyguard.isKeyguardLocked) delay(200)
+        if (app.justPutOff) return
         sampler.openPrompt()?.takeIf { it.id != app.handled }?.let {
             app.handled = it.id
             startActivity(Sampler.surveyIntent(this, it.id))

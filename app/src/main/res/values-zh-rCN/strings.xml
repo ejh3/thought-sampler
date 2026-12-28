@@ -222,11 +222,19 @@
     <string name="ex_5">某个算法如何运作</string>
     <string name="ex_note">狗的例子来自 Gardner 等人，其余是本应用自己的例子。</string>
     <string name="g_fit">这些问题之间的关系</string>
-    <string name="g_fit_1">问题 1 问你是否在回忆。问题 2 和 3 问想法是关于什么时间的。回忆总是来自你自己的过去，所以问题 1 选“是”时，问题 2 通常选“过去”。例外是最近 5 分钟内的事，它算作现在。</string>
-    <string name="g_fit_2">反过来则不成立。像你在哪里上学这样的事实是关于过去的，但不是某个具体时刻，所以问题 1 选“否”。</string>
+    <string name="g_fit_1">第一个问题问你是否在回忆。后面两个问题问想法是关于什么时间的。回忆总是来自你自己的过去，所以如果你在回忆，时间通常是“过去”。例外是最近 5 分钟内的事，它算作现在。</string>
+    <string name="g_fit_2">反过来则不成立。像你在哪里上学这样的事实是关于过去的，但不是某个具体时刻，所以你并不是在回想某个时刻。</string>
     <string name="g_one">什么算一个想法</string>
     <string name="g_one_1">给第一次振动前的那一瞬间拍一张“快照”，并补完这句话：“我正在想___”。填进空格的内容就是这个想法。你不必弄清它何时开始或结束，一分钟前想的事不算。</string>
     <string name="g_one_2">只有这句话需要时才选多个时间。“根据上周演讲的情况，明天该说什么”需要过去和未来。“明天该说什么”只需要未来。</string>
-    <string name="g_one_3">不必为问题 2 纠结，按第一感觉回答即可。问题 3 会记录主要的关注点。</string>
+    <string name="g_one_3">不必纠结选哪些时间，按第一感觉回答即可。下一个问题“主要是关于哪一个”会记录主要的关注点。</string>
     <string name="g_one_note">这句话是本应用自己的辅助方法。Gardner 等人问的是那一刻，Baumeister 等人问的是最近的想法，但都没有说明一个想法从哪里开始、到哪里结束。</string>
+    <string name="exl_memory">是回忆吗？</string>
+    <string name="exl_time">什么时间？</string>
+    <string name="exl_main">主要关于？</string>
+    <string name="exw_1">是。这是你亲身经历的某一刻。</string>
+    <string name="exw_2">是。你在回想当时的效果。</string>
+    <string name="exw_3">否。这是计划，不是回忆。</string>
+    <string name="exw_4">否。你只是现在注意到它。</string>
+    <string name="exw_5">否。这是事实，不是你经历的时刻。</string>
 </resources>

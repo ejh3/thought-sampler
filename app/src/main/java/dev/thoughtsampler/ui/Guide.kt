@@ -3,6 +3,7 @@ package dev.thoughtsampler.ui
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -14,7 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.thoughtsampler.R
 
@@ -90,26 +93,38 @@ private fun Question(item: Item) {
     )
 }
 
-/** Thoughts with the answers to questions 1 to 3. */
+/** Sample thoughts, each with its answers and what they answer. */
 @Composable
 fun Examples() {
     val past = R.string.past
-    val present = R.string.present
     val future = R.string.future
     val neither = R.string.present_atemporal
-    Example(R.string.ex_1, R.string.yes, listOf(past), past)
-    Example(R.string.ex_2, R.string.yes, listOf(past, future), future)
-    Example(R.string.ex_3, R.string.no, listOf(future), future)
-    Example(R.string.ex_4, R.string.no, listOf(present), neither)
-    Example(R.string.ex_5, R.string.no, listOf(R.string.no_time), neither)
+    Example(R.string.ex_1, R.string.exw_1, listOf(past), past)
+    Example(R.string.ex_2, R.string.exw_2, listOf(past, future), future)
+    Example(R.string.ex_3, R.string.exw_3, listOf(future), future)
+    Example(R.string.ex_4, R.string.exw_4, listOf(R.string.present), neither)
+    Example(R.string.ex_5, R.string.exw_5, listOf(R.string.no_time), neither)
     Note(stringResource(R.string.ex_note))
 }
 
 @Composable
 private fun Example(@StringRes thought: Int, @StringRes memory: Int, times: List<Int>, @StringRes main: Int) {
-    Text(stringResource(thought))
-    Text(
-        "1. ${stringResource(memory)}   2. ${times.map { stringResource(it) }.joinToString(" + ")}   3. ${stringResource(main)}",
-        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(thought), style = MaterialTheme.typography.titleSmall)
+        Line(R.string.exl_memory, stringResource(memory))
+        Line(R.string.exl_time, times.map { stringResource(it) }.joinToString(" + "))
+        Line(R.string.exl_main, stringResource(main))
+    }
+    HorizontalDivider()
+}
+
+@Composable
+private fun Line(@StringRes label: Int, answer: String) {
+    Row(
+        Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val style = MaterialTheme.typography.bodyMedium
+        Text(stringResource(label), Modifier.weight(2f), MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+        Text(answer, Modifier.weight(3f), MaterialTheme.colorScheme.primary, style = style)
+    }
 }

@@ -53,7 +53,7 @@ class ScreenTest {
             ui.onNodeWithText("Optional. A few words are enough.").performTextInput(" Whether to call Sam back ")
             shot("survey")
             ui.onNodeWithText("Examples").performClick()
-            ui.onNodeWithText("1. Yes   2. Past + Future   3. Future").assertExists()
+            ui.onNodeWithText("Past + Future").assertExists()
             shot("examples")
             ui.onNodeWithText("Save").assertIsEnabled().performClick()
         }
@@ -134,7 +134,11 @@ class ScreenTest {
 
     private fun everyScreen(name: String) {
         app.sampler.practice(delayMs = 0)
-        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, app.sampler.openPrompt()!!.id)).use { shot("$name-survey") }
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, app.sampler.openPrompt()!!.id)).use {
+            shot("$name-survey")
+            ui.onNodeWithText(app.getString(R.string.examples)).performClick()
+            shot("$name-examples")
+        }
         app.sampler.store.deleteAll()
         ActivityScenario.launch(MainActivity::class.java).use { shot("$name-setup") }
         fakeStudy()
@@ -197,6 +201,18 @@ class ScreenTest {
             keyguard.setKeyguardLocked(false)
             assertEquals(id, openApp())
             app.sampler.store.status(id, Status.MISSED)
+        }
+    }
+
+    @Test fun `unlocking opens the waiting prompt even if the lock screen goes away after the app resumes`() {
+        val keyguard = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        app.sampler.practice(delayMs = 0)
+        keyguard.setKeyguardLocked(true)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            assertNull(opened())
+            keyguard.setKeyguardLocked(false)
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+            assertEquals(app.sampler.openPrompt()!!.id, opened())
         }
     }
 

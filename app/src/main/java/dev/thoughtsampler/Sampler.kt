@@ -177,15 +177,17 @@ class Sampler(
             val slept = p.status == Status.SCHEDULED && !p.practice && p.scheduledAt <= now && p.scheduledAt in sleep
             val status = if (slept) Status.ASLEEP else Rules.settle(p, now)
             when {
-                status != p.status -> {
-                    store.status(p.id, status)
-                    notifications.cancel(p.id.toInt())
-                    alarms.cancel(escalation(p.id))
-                }
+                status != p.status -> close(p, status)
                 p.status == Status.SCHEDULED && p.scheduledAt <= now -> deliver(p, now)
             }
         }
         setAlarms(now)
+    }
+
+    private fun close(p: Prompt, status: Status) {
+        store.status(p.id, status)
+        notifications.cancel(p.id.toInt())
+        alarms.cancel(escalation(p.id))
     }
 
     /** Whether [id] can still be answered, without marking it as opened. */
@@ -273,6 +275,8 @@ class Sampler(
             store.status(p.id, Status.NOT_DELIVERED)
             return
         }
+        // An older practice prompt would otherwise come up again once this one is answered.
+        store.prompts().filter { it.practice && it.status == Status.PROMPTED }.forEach { close(it, Status.MISSED) }
         val dnd = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
         store.delivered(p.id, now, dnd)
         buzz()

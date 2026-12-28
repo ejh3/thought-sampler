@@ -233,6 +233,17 @@ class SamplerTest {
         assertTrue(sampler.openPrompt()!!.practice)
     }
 
+    @Test fun `a new prompt closes an older practice prompt`() {
+        sampler.practice(delayMs = 0)
+        val old = sampler.openPrompt()!!
+        sampler.practice(delayMs = 0)
+        val new = sampler.openPrompt()!!
+        assertTrue(new.id != old.id)
+        assertEquals(1, notes.activeNotifications.size)
+        assertTrue(sampler.submit(new.id, answer))
+        assertNull(sampler.openPrompt())
+    }
+
     @Test fun `an answer in progress survives the sleep button`() {
         sampler.begin(study); nextAlarm()
         val p = sampler.openPrompt()!!
