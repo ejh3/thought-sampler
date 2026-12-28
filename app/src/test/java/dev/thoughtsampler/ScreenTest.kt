@@ -159,6 +159,47 @@ class ScreenTest {
         assertTrue(app.sampler.sleepingUntil!! - System.currentTimeMillis() in 3_590_000..3_600_000)
     }
 
+    @Test fun `opening the app goes to the waiting prompt once`() {
+        app.sampler.practice(delayMs = 0)
+        val id = app.sampler.openPrompt()!!.id
+        ActivityScenario.launch(MainActivity::class.java).use { main ->
+            assertEquals(id, shadowOf(app).nextStartedActivity.getLongExtra("id", -1))
+            main.moveToState(androidx.lifecycle.Lifecycle.State.CREATED).moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            assertNull(shadowOf(app).nextStartedActivity)
+            ui.onNodeWithText("Answer the open prompt by", substring = true).assertExists()
+        }
+    }
+
+    @Test fun `going back keeps a half-finished survey`() {
+        app.sampler.practice(delayMs = 0)
+        val intent = Sampler.surveyIntent(app, app.sampler.openPrompt()!!.id)
+        ActivityScenario.launch<SurveyActivity>(intent).use { survey ->
+            ui.onNodeWithText("Optional. A few words are enough.").performTextInput("Half a")
+            survey.onActivity { it.onBackPressedDispatcher.onBackPressed(); assertFalse(it.isFinishing) }
+            survey.onActivity { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, intent) }
+            ui.onNodeWithText("Half a").assertExists()
+        }
+    }
+
+    /** Fills in every question of a survey that closes in [seconds], waits it out, and returns what was saved. */
+    private fun runOut(seconds: Int, complete: Boolean): Prompt {
+        val id = app.sampler.store.insert(true, -1, -1, 0, "UTC")
+        app.sampler.store.delivered(id, System.currentTimeMillis() - Rules.SUBMIT_WINDOW + seconds * 1000, false)
+        app.sampler.store.opened(id, System.currentTimeMillis())
+        ActivityScenario.launch<SurveyActivity>(Sampler.surveyIntent(app, id)).use {
+            for (text in listOf("No", "No temporal aspect", "Present or atemporal")) ui.onNodeWithText(text).performClick()
+            if (complete) ui.onNodeWithText("Alone").performClick()
+            ui.onNodeWithText("Optional. A few words are enough.").performTextInput("A long story")
+            shot("countdown")
+            ui.waitUntil(20_000) { app.sampler.tick(); app.sampler.store.prompt(id)!!.status != Status.PROMPTED }
+            if (!complete) ui.waitUntil(5_000) { ui.onAllNodesWithText("This prompt has closed").fetchSemanticsNodes().isNotEmpty() }
+        }
+        return app.sampler.store.prompt(id)!!
+    }
+
+    @Test fun `a complete survey saves itself when time runs out`() = assertEquals("A long story", runOut(8, complete = true).answer?.note)
+    @Test fun `an incomplete survey closes when time runs out`() = assertEquals(Status.MISSED, runOut(8, complete = false).status)
+
     @Test fun `the quick settings button toggles sleep`() {
         val tile = org.robolectric.Robolectric.setupService(SleepTile::class.java)
         tile.onClick()

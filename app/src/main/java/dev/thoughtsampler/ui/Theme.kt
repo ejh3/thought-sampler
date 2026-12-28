@@ -51,14 +51,17 @@ private val Dark = darkColorScheme(
 )
 
 @Composable
-fun Screen(content: @Composable ColumnScope.() -> Unit) {
+fun Screen(/** Stays in place while the rest scrolls. */ top: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(
-                Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = content,
-            )
+            Column(Modifier.safeDrawingPadding().imePadding()) {
+                top?.invoke()
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = content,
+                )
+            }
         }
     }
 }
@@ -68,6 +71,7 @@ fun Screen(content: @Composable ColumnScope.() -> Unit) {
 fun Cover(
     /** When a night's sleep would end, or null to leave the sleep buttons out. */
     sleepUntil: String?,
+    answerBy: String,
     onAnswer: () -> Unit, onSilence: () -> Unit, onSleepHour: () -> Unit, onSleepNight: () -> Unit,
 ) {
     MaterialTheme(colorScheme = Dark) {
@@ -92,7 +96,7 @@ fun Cover(
                     }
                 }
                 Text(
-                    stringResource(R.string.cover_busy),
+                    stringResource(R.string.cover_busy, answerBy),
                     style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -5,11 +5,11 @@
     <string name="channel_quiet">3. Silent reminder</string>
     <string name="prompt_title">What were you just thinking?</string>
     <string name="prompt_title_practice">Practice: what were you just thinking?</string>
-    <string name="prompt_text">Tap to answer about the moment before the first buzz.</string>
+    <string name="prompt_text">Answer by %1$s, about the moment before the first buzz.</string>
     <string name="silence">Silence</string>
     <string name="cover_hold">Hold on to the moment before the first buzz.</string>
     <string name="answer">Answer</string>
-    <string name="cover_busy">Busy? Silence it and note the thought. You have 10 minutes from the first buzz to answer.</string>
+    <string name="cover_busy">Busy? Silence it, note the thought, and answer by %1$s.</string>
     <string name="closed_title">This prompt has closed</string>
     <string name="closed_text">It was logged as missed. Missing some is normal, so just answer the next one.</string>
     <string name="close">Close</string>
@@ -41,7 +41,7 @@
     <string name="alone">Alone</string>
     <string name="with_others">With others</string>
     <string name="save">Save</string>
-    <string name="answer_open">Answer the open prompt</string>
+    <string name="answer_open">Answer the open prompt by %1$s</string>
     <string name="how_to">How to answer</string>
     <string name="setup_questions">Learn the questions</string>
     <string name="setup_questions_note">Read what counts as a memory and try five examples. It takes about two minutes.</string>
@@ -174,7 +174,7 @@
     <string name="g_buzz_2">If the thought is gone, tap \"I don\'t remember\". Don\'t search for it.</string>
     <string name="g_buzz_3">Answer during ordinary activities too: working, eating, gaming, doing nothing.</string>
     <string name="g_buzz_4">Don\'t try to reminisce more or less than usual.</string>
-    <string name="g_buzz_5">You have 10 minutes to open a prompt. After that it is logged as missed.</string>
+    <string name="g_buzz_5">You have 10 minutes to open a prompt and 14 to save it. The times are shown. After that it is logged as missed.</string>
     <string name="g_cant">When you can\'t answer</string>
     <string name="g_cant_1">Never answer while driving or when it isn\'t safe.</string>
     <string name="g_cant_2">In a meeting or conversation, tap Silence and notice what you were thinking. If you\'re free within 10 minutes and still remember it, answer then.</string>
@@ -208,4 +208,6 @@
     <string name="res_notes">What you wrote</string>
     <string name="res_notes_show">Show notes (%1$d)</string>
     <string name="export_no_notes">Export without notes, for sharing</string>
+    <string name="time_left">%1$s left</string>
+    <string name="save_by">Save by %1$s</string>
 </resources>

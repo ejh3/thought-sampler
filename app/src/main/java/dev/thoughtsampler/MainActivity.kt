@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import dev.thoughtsampler.core.Csv
 import dev.thoughtsampler.core.Hours
 import dev.thoughtsampler.core.Results
+import dev.thoughtsampler.core.Rules
 import dev.thoughtsampler.core.Status
 import dev.thoughtsampler.core.Study
 import dev.thoughtsampler.ui.Choice
@@ -70,6 +71,9 @@ import java.util.TimeZone
 private fun LocalDate.text() =
     format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd")))
 
+/** The prompt that was last opened by itself, so that going back doesn't open it again. */
+private var shown = -1L
+
 /** The shortest active hours that can be picked, in minutes. */
 private const val MIN_HOURS = 2 * 60
 
@@ -89,6 +93,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        // Someone opening the app with a prompt waiting most likely came to answer it. Going back leads here.
+        sampler.openPrompt()?.takeIf { it.id != shown }?.let {
+            shown = it.id
+            startActivity(Sampler.surveyIntent(this, it.id))
+        }
     }
 
     private fun refresh() {
@@ -108,7 +117,7 @@ class MainActivity : ComponentActivity() {
                 Button(
                     onClick = { startActivity(Sampler.surveyIntent(this@MainActivity, p.id)) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(getString(R.string.answer_open)) }
+                ) { Text(getString(R.string.answer_open, clockTime(Rules.deadline(p)))) }
             }
             when {
                 study == null -> Setup(openGuide)

@@ -4,11 +4,11 @@
     <string name="channel_quiet">3. 静音提醒</string>
     <string name="prompt_title">你刚才在想什么？</string>
     <string name="prompt_title_practice">练习：你刚才在想什么？</string>
-    <string name="prompt_text">点按，回答第一次振动前那一刻的想法。</string>
+    <string name="prompt_text">请在 %1$s 前回答第一次振动前那一刻的想法。</string>
     <string name="silence">静音</string>
     <string name="cover_hold">记住第一次振动前的那一刻。</string>
     <string name="answer">回答</string>
-    <string name="cover_busy">正忙？先静音，记住这个想法。从第一次振动起，你有 10 分钟可以回答。</string>
+    <string name="cover_busy">正忙？先静音，记住这个想法，并在 %1$s 前回答。</string>
     <string name="closed_title">这次提问已关闭</string>
     <string name="closed_text">已记为错过。错过一些很正常，回答下一次就好。</string>
     <string name="close">关闭</string>
@@ -40,7 +40,7 @@
     <string name="alone">独自一人</string>
     <string name="with_others">和别人在一起</string>
     <string name="save">保存</string>
-    <string name="answer_open">回答当前提问</string>
+    <string name="answer_open">在 %1$s 前回答当前提问</string>
     <string name="how_to">如何回答</string>
     <string name="setup_questions">了解问题</string>
     <string name="setup_questions_note">读一读什么算回忆，再试五个例子。大约需要两分钟。</string>
@@ -173,7 +173,7 @@
     <string name="g_buzz_2">如果想不起来了，点按“我不记得”。不要去努力寻找。</string>
     <string name="g_buzz_3">日常活动时也请回答：工作、吃饭、玩游戏、什么都不做。</string>
     <string name="g_buzz_4">不要刻意比平时多回忆或少回忆。</string>
-    <string name="g_buzz_5">你有 10 分钟来打开提问，之后会记为错过。</string>
+    <string name="g_buzz_5">你有 10 分钟打开提问，14 分钟保存回答。截止时间会显示出来，之后会记为错过。</string>
     <string name="g_cant">无法回答时</string>
     <string name="g_cant_1">开车时或不安全时，绝不要回答。</string>
     <string name="g_cant_2">开会或谈话时，点按“静音”，并记住当时的想法。如果 10 分钟内有空而且还记得，再回答。</string>
@@ -207,4 +207,6 @@
     <string name="res_notes">你写下的内容</string>
     <string name="res_notes_show">显示笔记 (%1$d)</string>
     <string name="export_no_notes">导出（不含笔记），便于分享</string>
+    <string name="time_left">剩余 %1$s</string>
+    <string name="save_by">请在 %1$s 前保存</string>
 </resources>

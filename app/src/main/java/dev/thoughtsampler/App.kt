@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.text.format.DateFormat
 import android.text.format.DateUtils
+import java.util.Date
 
 class App : Application() {
     val sampler by lazy { Sampler(this, Store(this)) }
@@ -15,6 +17,9 @@ class App : Application() {
 /** Such as "Mon 8:00 AM", in the phone's language and clock style. */
 fun Context.dayTime(ms: Long): String =
     DateUtils.formatDateTime(this, ms, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY)
+
+/** Such as "3:52 PM", in the phone's clock style. */
+fun Context.clockTime(ms: Long): String = DateFormat.getTimeFormat(this).format(Date(ms))
 
 val Context.sampler get() = (applicationContext as App).sampler
 

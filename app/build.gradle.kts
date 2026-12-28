@@ -19,8 +19,8 @@ android {
         applicationId = "dev.thoughtsampler"
         minSdk = 29
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.1"
+        versionCode = 7
+        versionName = "2.2"
     }
     signingConfigs {
         if (keystore.containsKey("storeFile")) create("release") {

@@ -4,11 +4,11 @@
     <string name="channel_quiet">3. Stille Erinnerung</string>
     <string name="prompt_title">Woran hast du gerade gedacht?</string>
     <string name="prompt_title_practice">Übung: Woran hast du gerade gedacht?</string>
-    <string name="prompt_text">Tippe, um zum Moment vor der ersten Vibration zu antworten.</string>
+    <string name="prompt_text">Antworte bis %1$s zum Moment vor der ersten Vibration.</string>
     <string name="silence">Stumm</string>
     <string name="cover_hold">Halte den Moment vor der ersten Vibration fest.</string>
     <string name="answer">Antworten</string>
-    <string name="cover_busy">Gerade keine Zeit? Schalte stumm und merk dir den Gedanken. Du hast ab der ersten Vibration 10 Minuten Zeit.</string>
+    <string name="cover_busy">Gerade keine Zeit? Schalte stumm, merk dir den Gedanken und antworte bis %1$s.</string>
     <string name="closed_title">Diese Abfrage ist geschlossen</string>
     <string name="closed_text">Sie wurde als verpasst notiert. Einige zu verpassen ist normal, beantworte einfach die nächste.</string>
     <string name="close">Schließen</string>
@@ -40,7 +40,7 @@
     <string name="alone">Allein</string>
     <string name="with_others">Mit anderen</string>
     <string name="save">Speichern</string>
-    <string name="answer_open">Offene Abfrage beantworten</string>
+    <string name="answer_open">Offene Abfrage bis %1$s beantworten</string>
     <string name="how_to">So antwortest du</string>
     <string name="setup_questions">Fragen kennenlernen</string>
     <string name="setup_questions_note">Lies, was als Erinnerung zählt, und probiere fünf Beispiele. Das dauert etwa zwei Minuten.</string>
@@ -173,7 +173,7 @@
     <string name="g_buzz_2">Ist der Gedanke weg, tippe auf „Ich weiß nicht mehr“. Suche nicht danach.</string>
     <string name="g_buzz_3">Antworte auch bei Alltäglichem: Arbeiten, Essen, Spielen, Nichtstun.</string>
     <string name="g_buzz_4">Versuche nicht, mehr oder weniger als sonst in Erinnerungen zu schwelgen.</string>
-    <string name="g_buzz_5">Du hast 10 Minuten, um eine Abfrage zu öffnen. Danach gilt sie als verpasst.</string>
+    <string name="g_buzz_5">Du hast 10 Minuten, um eine Abfrage zu öffnen, und 14, um sie zu speichern. Die Uhrzeiten werden angezeigt. Danach gilt sie als verpasst.</string>
     <string name="g_cant">Wenn du nicht antworten kannst</string>
     <string name="g_cant_1">Antworte nie beim Fahren oder wenn es nicht sicher ist.</string>
     <string name="g_cant_2">Tippe in einer Besprechung oder im Gespräch auf „Stumm“ und merk dir, woran du dachtest. Hast du innerhalb von 10 Minuten Zeit und weißt es noch, antworte dann.</string>
@@ -207,4 +207,6 @@
     <string name="res_notes">Was du geschrieben hast</string>
     <string name="res_notes_show">Notizen anzeigen (%1$d)</string>
     <string name="export_no_notes">Ohne Notizen exportieren, zum Teilen</string>
+    <string name="time_left">Noch %1$s</string>
+    <string name="save_by">Speichern bis %1$s</string>
 </resources>

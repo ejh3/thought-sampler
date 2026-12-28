@@ -4,11 +4,11 @@
     <string name="channel_quiet">3. Rappel silencieux</string>
     <string name="prompt_title">À quoi pensiez-vous à l\'instant ?</string>
     <string name="prompt_title_practice">Essai : à quoi pensiez-vous à l\'instant ?</string>
-    <string name="prompt_text">Touchez pour répondre à propos du moment avant la première vibration.</string>
+    <string name="prompt_text">Répondez avant %1$s, à propos du moment avant la première vibration.</string>
     <string name="silence">Silence</string>
     <string name="cover_hold">Gardez en tête le moment avant la première vibration.</string>
     <string name="answer">Répondre</string>
-    <string name="cover_busy">Pas disponible ? Coupez l\'alerte et retenez la pensée. Vous avez 10 minutes après la première vibration pour répondre.</string>
+    <string name="cover_busy">Pas disponible ? Coupez l\'alerte, retenez la pensée et répondez avant %1$s.</string>
     <string name="closed_title">Cette alerte est terminée</string>
     <string name="closed_text">Elle est notée comme manquée. Il est normal d\'en manquer, répondez simplement à la prochaine.</string>
     <string name="close">Fermer</string>
@@ -40,7 +40,7 @@
     <string name="alone">Sans compagnie</string>
     <string name="with_others">Avec d\'autres</string>
     <string name="save">Enregistrer</string>
-    <string name="answer_open">Répondre à l\'alerte en cours</string>
+    <string name="answer_open">Répondre à l\'alerte en cours avant %1$s</string>
     <string name="how_to">Comment répondre</string>
     <string name="setup_questions">Découvrir les questions</string>
     <string name="setup_questions_note">Lisez ce qui compte comme un souvenir et essayez cinq exemples. Cela prend environ deux minutes.</string>
@@ -173,7 +173,7 @@
     <string name="g_buzz_2">Si la pensée a disparu, touchez « Je ne me souviens plus ». Ne la cherchez pas.</string>
     <string name="g_buzz_3">Répondez aussi pendant les activités ordinaires : travailler, manger, jouer, ne rien faire.</string>
     <string name="g_buzz_4">N\'essayez pas de vous souvenir plus ou moins que d\'habitude.</string>
-    <string name="g_buzz_5">Vous avez 10 minutes pour ouvrir une alerte. Ensuite, elle est notée comme manquée.</string>
+    <string name="g_buzz_5">Vous avez 10 minutes pour ouvrir une alerte et 14 pour l\'enregistrer. Les heures limites s\'affichent. Ensuite, elle est notée comme manquée.</string>
     <string name="g_cant">Quand vous ne pouvez pas répondre</string>
     <string name="g_cant_1">Ne répondez jamais au volant ni quand ce n\'est pas sûr.</string>
     <string name="g_cant_2">En réunion ou en conversation, touchez Silence et retenez votre pensée. Si vous êtes libre dans les 10 minutes et vous en souvenez encore, répondez alors.</string>
@@ -207,4 +207,6 @@
     <string name="res_notes">Ce que vous avez écrit</string>
     <string name="res_notes_show">Afficher les notes (%1$d)</string>
     <string name="export_no_notes">Exporter sans les notes, pour partager</string>
+    <string name="time_left">Reste %1$s</string>
+    <string name="save_by">À enregistrer avant %1$s</string>
 </resources>
